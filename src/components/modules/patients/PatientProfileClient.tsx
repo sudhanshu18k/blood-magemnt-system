@@ -1,0 +1,583 @@
+"use client";
+
+import * as React from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useForm, useWatch } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  ArrowLeft,
+  CalendarClock,
+  FileText,
+  FlaskConical,
+  Loader2,
+  PhoneOff,
+  ReceiptIndianRupee,
+  Save,
+  Stethoscope,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { EmptyState } from "@/components/glass/EmptyState";
+import { GlassCard } from "@/components/glass/GlassCard";
+import { PageHeader } from "@/components/glass/PageHeader";
+import { StatusPill } from "@/components/glass/StatusPill";
+import { formatInrFromPaise } from "@/lib/utils/currency";
+import { formatDisplayDate, formatDisplayTime } from "@/lib/utils/date";
+import { formatIndianMobile } from "@/lib/utils/phone";
+import {
+  patientClinicalUpdateSchema,
+  type PatientClinicalUpdateValues,
+} from "@/lib/validation/patient";
+import type {
+  AppointmentDTO,
+  PatientDTO,
+  TestOrderDTO,
+} from "@/types/domain";
+
+export function PatientProfileClient({
+  initialPatient,
+  appointments,
+  orders,
+}: {
+  initialPatient: PatientDTO;
+  appointments: AppointmentDTO[];
+  orders: TestOrderDTO[];
+}) {
+  const router = useRouter();
+  const [patient, setPatient] = React.useState(initialPatient);
+  const [activeTab, setActiveTab] = React.useState("overview");
+  const [saving, setSaving] = React.useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    control,
+    setValue,
+    formState: { errors, isDirty },
+  } = useForm<PatientClinicalUpdateValues>({
+    resolver: zodResolver(patientClinicalUpdateSchema),
+    defaultValues: {
+      fullName: initialPatient.fullName,
+      hasMobile: initialPatient.hasMobile,
+      mobile: initialPatient.mobileNormalized ?? initialPatient.mobileRaw ?? "",
+      dateOfBirth: initialPatient.dateOfBirth ?? "",
+      ageYears:
+        initialPatient.ageYears !== null
+          ? String(initialPatient.ageYears)
+          : "",
+      gender: initialPatient.gender ?? "",
+      address: initialPatient.address ?? "",
+      referringDoctor: initialPatient.referringDoctor ?? "",
+      allergies: initialPatient.allergies ?? "",
+      currentMedications: initialPatient.currentMedications ?? "",
+      medicalNotes: initialPatient.medicalNotes ?? "",
+    },
+  });
+
+  const hasMobile = useWatch({ control, name: "hasMobile" });
+
+  async function onSave(values: PatientClinicalUpdateValues) {
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/patients/${patient.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+
+      const data = (await res.json()) as {
+        patient?: PatientDTO;
+        error?: { message?: string };
+      };
+
+      if (!res.ok || !data.patient) {
+        toast.error(data.error?.message ?? "Failed to update patient profile.");
+        return;
+      }
+
+      setPatient(data.patient);
+      toast.success("Patient profile & clinical notes saved.");
+      router.refresh();
+    } catch {
+      toast.error("Network error while updating patient profile.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const verifiedReportsOrders = orders.filter(
+    (o) => o.overallVerificationStatus === "verified"
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+        <Link
+          href="/patients"
+          className="inline-flex items-center gap-1 text-sky-700 hover:underline"
+        >
+          <ArrowLeft className="size-3.5" />
+          Back to Patients
+        </Link>
+        <span>/</span>
+        <span className="font-mono">{patient.patientCode}</span>
+      </div>
+
+      <PageHeader
+        eyebrow={`Patient Profile · ${patient.patientCode}`}
+        title={patient.fullName}
+        description={
+          patient.hasMobile
+            ? `Mobile: ${formatIndianMobile(patient.mobileNormalized)}`
+            : "No mobile number on file"
+        }
+        actions={
+          <>
+            <Button
+              asChild
+              variant="outline"
+              className="h-10 rounded-xl border-white/85 bg-white/80"
+            >
+              <Link href={`/appointments?patientId=${patient.id}&new=1`}>
+                <CalendarClock className="size-4 text-sky-700" />
+                Schedule Appointment
+              </Link>
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => setActiveTab("reports")}
+              className="h-10 rounded-xl border-white/85 bg-white/80"
+            >
+              <FileText className="size-4 text-cyan-700" />
+              View Reports
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled
+              title="Billing & payments unlock in Phase 4"
+              className="h-10 rounded-xl border-white/85 bg-white/60 text-slate-500"
+            >
+              <ReceiptIndianRupee className="size-4" />
+              Record Payment (Phase 4)
+            </Button>
+            <Button
+              asChild
+              className="aqua-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
+            >
+              <Link href={`/orders/new?patientId=${patient.id}`}>
+                <FlaskConical className="size-4" />
+                Create Test Order
+              </Link>
+            </Button>
+          </>
+        }
+      />
+
+      {/* Summary Strip */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <GlassCard variant="subtle" padding="sm">
+          <p className="text-xs font-medium text-slate-500">Contact</p>
+          <p className="mt-1 font-mono text-sm font-semibold text-slate-900">
+            {patient.hasMobile ? (
+              formatIndianMobile(patient.mobileNormalized)
+            ) : (
+              <span className="inline-flex items-center gap-1 text-slate-500">
+                <PhoneOff className="size-3.5" /> No mobile
+              </span>
+            )}
+          </p>
+        </GlassCard>
+        <GlassCard variant="subtle" padding="sm">
+          <p className="text-xs font-medium text-slate-500">Test Orders</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">
+            {orders.length}
+          </p>
+        </GlassCard>
+        <GlassCard variant="subtle" padding="sm">
+          <p className="text-xs font-medium text-slate-500">Appointments</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">
+            {appointments.length}
+          </p>
+        </GlassCard>
+        <GlassCard variant="subtle" padding="sm">
+          <p className="text-xs font-medium text-slate-500">
+            Outstanding Balance
+          </p>
+          <p className="mt-1 font-mono text-lg font-bold tabular-nums text-slate-900">
+            {formatInrFromPaise(patient.totalOutstandingPaise)}
+          </p>
+        </GlassCard>
+      </div>
+
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+        <TabsList className="flex h-auto flex-wrap gap-1 rounded-2xl border border-white/80 bg-white/65 p-1.5 backdrop-blur-xl">
+          <TabsTrigger value="overview" className="rounded-xl">
+            Details &amp; Clinical Notes
+          </TabsTrigger>
+          <TabsTrigger value="appointments" className="rounded-xl">
+            Appointments ({appointments.length})
+          </TabsTrigger>
+          <TabsTrigger value="orders" className="rounded-xl">
+            Test Orders &amp; Results ({orders.length})
+          </TabsTrigger>
+          <TabsTrigger value="reports" className="rounded-xl">
+            Verified Reports ({verifiedReportsOrders.length})
+          </TabsTrigger>
+          <TabsTrigger value="billing" className="rounded-xl">
+            Invoices &amp; Payments
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="overview">
+          <GlassCard>
+            <form onSubmit={handleSubmit(onSave)} className="space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/75 pb-3">
+                <div className="flex items-center gap-2.5">
+                  <Stethoscope className="size-5 text-sky-600" />
+                  <h2 className="text-base font-semibold text-slate-900">
+                    Demographics &amp; Medical Background
+                  </h2>
+                </div>
+                <Button
+                  type="submit"
+                  disabled={saving || !isDirty}
+                  className="aqua-gradient-btn h-9 rounded-xl border-0 px-4 text-white"
+                >
+                  {saving ? (
+                    <>
+                      <Loader2 className="size-4 animate-spin" />
+                      Saving...
+                    </>
+                  ) : (
+                    <>
+                      <Save className="size-4" />
+                      Save Profile
+                    </>
+                  )}
+                </Button>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="pf-name">Full Name</Label>
+                  <Input
+                    id="pf-name"
+                    className="h-10 rounded-xl bg-white/80"
+                    {...register("fullName")}
+                  />
+                  {errors.fullName ? (
+                    <p className="text-xs text-rose-600">
+                      {errors.fullName.message}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-1.5">
+                  <div className="flex items-center justify-between">
+                    <Label htmlFor="pf-mobile">Mobile Number</Label>
+                    <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-600">
+                      <input
+                        type="checkbox"
+                        checked={!hasMobile}
+                        onChange={(e) => {
+                          setValue("hasMobile", !e.target.checked, {
+                            shouldDirty: true,
+                            shouldValidate: true,
+                          });
+                          if (e.target.checked) {
+                            setValue("mobile", "", { shouldDirty: true });
+                          }
+                        }}
+                        className="size-3.5 accent-sky-600"
+                      />
+                      No mobile
+                    </label>
+                  </div>
+                  <Input
+                    id="pf-mobile"
+                    disabled={!hasMobile}
+                    className="h-10 rounded-xl bg-white/80 disabled:opacity-60"
+                    {...register("mobile")}
+                  />
+                  {errors.mobile ? (
+                    <p className="text-xs text-rose-600">
+                      {errors.mobile.message}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="pf-doctor">Referring Doctor</Label>
+                  <Input
+                    id="pf-doctor"
+                    placeholder="Optional"
+                    className="h-10 rounded-xl bg-white/80"
+                    {...register("referringDoctor")}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="pf-dob">Date of Birth</Label>
+                  <Input
+                    id="pf-dob"
+                    type="date"
+                    className="h-10 rounded-xl bg-white/80"
+                    {...register("dateOfBirth")}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="pf-age">Age (Years)</Label>
+                  <Input
+                    id="pf-age"
+                    type="number"
+                    min={0}
+                    max={130}
+                    className="h-10 rounded-xl bg-white/80"
+                    {...register("ageYears")}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="pf-gender">Gender</Label>
+                  <select
+                    id="pf-gender"
+                    className="h-10 w-full rounded-xl border border-slate-200/80 bg-white/80 px-3 text-sm"
+                    {...register("gender")}
+                  >
+                    <option value="">Not specified</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                    <option value="prefer_not_to_say">Prefer not to say</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="pf-address">Address</Label>
+                <Input
+                  id="pf-address"
+                  placeholder="Optional residential address"
+                  className="h-10 rounded-xl bg-white/80"
+                  {...register("address")}
+                />
+              </div>
+
+              <div className="grid gap-4 lg:grid-cols-3">
+                <div className="space-y-1.5">
+                  <Label htmlFor="pf-allergies">Allergies</Label>
+                  <Textarea
+                    id="pf-allergies"
+                    rows={3}
+                    placeholder="Known drug, latex, or adhesive allergies"
+                    className="rounded-xl bg-white/80"
+                    {...register("allergies")}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="pf-meds">Current Medications</Label>
+                  <Textarea
+                    id="pf-meds"
+                    rows={3}
+                    placeholder="Anticoagulants, metformin, thyroid meds, etc."
+                    className="rounded-xl bg-white/80"
+                    {...register("currentMedications")}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="pf-notes">Relevant Medical Notes</Label>
+                  <Textarea
+                    id="pf-notes"
+                    rows={3}
+                    placeholder="Fasting status notes, fainting history, etc."
+                    className="rounded-xl bg-white/80"
+                    {...register("medicalNotes")}
+                  />
+                </div>
+              </div>
+            </form>
+          </GlassCard>
+        </TabsContent>
+
+        <TabsContent value="appointments">
+          {appointments.length === 0 ? (
+            <EmptyState
+              icon={<CalendarClock className="size-6" />}
+              title="No appointments recorded"
+              description="Schedule an appointment or walk-in visit for this patient."
+              action={
+                <Button
+                  asChild
+                  className="aqua-gradient-btn rounded-xl border-0 text-white"
+                >
+                  <Link href={`/appointments?patientId=${patient.id}&new=1`}>
+                    Schedule Appointment
+                  </Link>
+                </Button>
+              }
+            />
+          ) : (
+            <GlassCard className="space-y-3">
+              {appointments.map((appt) => (
+                <div
+                  key={appt.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/80 bg-white/60 p-3.5"
+                >
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-semibold text-slate-900">
+                        {formatDisplayDate(appt.scheduledDate)} at{" "}
+                        {formatDisplayTime(appt.scheduledTime)}
+                      </span>
+                      <StatusPill status={appt.visitType} />
+                      <StatusPill status={appt.status} />
+                    </div>
+                    {appt.notes ? (
+                      <p className="mt-1 text-xs text-slate-600">{appt.notes}</p>
+                    ) : null}
+                  </div>
+                  {appt.convertedOrderId ? (
+                    <Button
+                      asChild
+                      size="xs"
+                      variant="outline"
+                      className="rounded-lg"
+                    >
+                      <Link href={`/orders/${appt.convertedOrderId}`}>
+                        View Linked Order
+                      </Link>
+                    </Button>
+                  ) : appt.status === "scheduled" ? (
+                    <Button
+                      asChild
+                      size="xs"
+                      className="aqua-gradient-btn rounded-lg border-0 text-white"
+                    >
+                      <Link
+                        href={`/orders/new?patientId=${patient.id}&appointmentId=${appt.id}`}
+                      >
+                        Convert to Test Order
+                      </Link>
+                    </Button>
+                  ) : null}
+                </div>
+              ))}
+            </GlassCard>
+          )}
+        </TabsContent>
+
+        <TabsContent value="orders">
+          {orders.length === 0 ? (
+            <EmptyState
+              icon={<FlaskConical className="size-6" />}
+              title="No test orders yet"
+              description="Create a single-test or multi-test blood order for this patient."
+              action={
+                <Button
+                  asChild
+                  className="aqua-gradient-btn rounded-xl border-0 text-white"
+                >
+                  <Link href={`/orders/new?patientId=${patient.id}`}>
+                    Create Test Order
+                  </Link>
+                </Button>
+              }
+            />
+          ) : (
+            <div className="space-y-3">
+              {orders.map((order) => (
+                <GlassCard key={order.id} className="space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <Link
+                        href={`/orders/${order.id}`}
+                        className="font-mono text-sm font-bold text-sky-800 hover:underline"
+                      >
+                        {order.orderNumber}
+                      </Link>
+                      <p className="text-xs text-slate-500">
+                        Order Date: {formatDisplayDate(order.orderDate)} ·{" "}
+                        {order.tests.length} test(s)
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <StatusPill status={order.overallSampleStatus} />
+                      <StatusPill status={order.overallVerificationStatus} />
+                      <Button
+                        asChild
+                        size="xs"
+                        variant="outline"
+                        className="rounded-lg"
+                      >
+                        <Link href={`/orders/${order.id}`}>Open Order</Link>
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {order.tests.map((test) => (
+                      <span
+                        key={test.testItemId}
+                        className="rounded-lg border border-white/80 bg-white/75 px-2.5 py-1 text-xs font-medium text-slate-700"
+                      >
+                        {test.testName} ({test.sampleStatus})
+                      </span>
+                    ))}
+                  </div>
+                </GlassCard>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
+        <TabsContent value="reports">
+          {verifiedReportsOrders.length === 0 ? (
+            <EmptyState
+              icon={<FileText className="size-6" />}
+              title="No verified PDF reports yet"
+              description="Verified reports appear here once test results are entered and signed by a qualified external professional (Phase 3)."
+            />
+          ) : (
+            <GlassCard className="space-y-2">
+              {verifiedReportsOrders.map((order) => (
+                <div
+                  key={order.id}
+                  className="flex items-center justify-between rounded-xl bg-white/65 p-3"
+                >
+                  <div>
+                    <p className="font-mono text-sm font-semibold text-slate-900">
+                      {order.orderNumber}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      {formatDisplayDate(order.orderDate)}
+                    </p>
+                  </div>
+                  <Button asChild size="xs" variant="outline">
+                    <Link href={`/orders/${order.id}`}>View Order</Link>
+                  </Button>
+                </div>
+              ))}
+            </GlassCard>
+          )}
+        </TabsContent>
+
+        <TabsContent value="billing">
+          <EmptyState
+            icon={<ReceiptIndianRupee className="size-6" />}
+            title="Invoices & Payments (Phase 4)"
+            description={`Current outstanding balance: ${formatInrFromPaise(patient.totalOutstandingPaise)}. Manual billing, Cash/UPI payments, and A4 receipts will activate in Phase 4.`}
+          />
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

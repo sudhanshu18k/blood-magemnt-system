@@ -56,6 +56,217 @@ export interface ClinicMemberDoc {
   updatedAt: Timestamp;
 }
 
+export type PatientGender = "male" | "female" | "other" | "prefer_not_to_say";
+
+export interface PatientDoc {
+  id: string;
+  patientCode: string;
+  fullName: string;
+  fullNameLower: string;
+  hasMobile: boolean;
+  mobileRaw: string | null;
+  mobileNormalized: string | null;
+  dateOfBirth: string | null; // YYYY-MM-DD
+  ageYears: number | null;
+  gender: PatientGender | null;
+  address: string | null;
+  referringDoctor: string | null;
+  allergies: string | null;
+  currentMedications: string | null;
+  medicalNotes: string | null;
+  totalOutstandingPaise: number;
+  lastVisitAt: Timestamp | null;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface PatientDTO {
+  id: string;
+  patientCode: string;
+  fullName: string;
+  hasMobile: boolean;
+  mobileRaw: string | null;
+  mobileNormalized: string | null;
+  dateOfBirth: string | null;
+  ageYears: number | null;
+  gender: PatientGender | null;
+  address: string | null;
+  referringDoctor: string | null;
+  allergies: string | null;
+  currentMedications: string | null;
+  medicalNotes: string | null;
+  totalOutstandingPaise: number;
+  lastVisitIso: string | null;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export type AppointmentVisitType = "scheduled" | "walk_in";
+export type AppointmentStatus =
+  | "scheduled"
+  | "completed"
+  | "cancelled"
+  | "no_show";
+
+export interface AppointmentDoc {
+  id: string;
+  patientId: string;
+  patientCodeSnapshot: string;
+  patientNameSnapshot: string;
+  patientMobileSnapshot: string | null;
+  visitType: AppointmentVisitType;
+  scheduledDate: string; // YYYY-MM-DD (IST)
+  scheduledTime: string; // HH:mm (24h)
+  scheduledAt: Timestamp;
+  status: AppointmentStatus;
+  notes: string | null;
+  convertedVisitId: string | null;
+  convertedOrderId: string | null;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface AppointmentDTO {
+  id: string;
+  patientId: string;
+  patientCodeSnapshot: string;
+  patientNameSnapshot: string;
+  patientMobileSnapshot: string | null;
+  visitType: AppointmentVisitType;
+  scheduledDate: string;
+  scheduledTime: string;
+  scheduledAtIso: string;
+  status: AppointmentStatus;
+  notes: string | null;
+  convertedVisitId: string | null;
+  convertedOrderId: string | null;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface VisitDoc {
+  id: string;
+  patientId: string;
+  appointmentId: string | null;
+  visitDate: string;
+  visitType: AppointmentVisitType;
+  orderIds: string[];
+  invoiceIds: string[];
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export type SampleStatus = "collected" | "processing" | "completed";
+export type ResultStatus = "pending" | "partial" | "entered";
+export type VerificationStatus =
+  | "not_started"
+  | "pending_verification"
+  | "verified"
+  | "reverification_required";
+
+export interface TestParameterResult {
+  parameterId: string;
+  parameterName: string;
+  resultValue: string;
+  unit: string;
+  referenceRange: string;
+  comment: string | null;
+}
+
+export interface OrderTestItem {
+  testItemId: string;
+  catalogTestId: string | null;
+  testName: string;
+  sampleBarcode: string | null;
+  sampleStatus: SampleStatus;
+  sampleUpdatedAt: Timestamp;
+  resultStatus: ResultStatus;
+  resultUpdatedAt: Timestamp | null;
+  verificationStatus: VerificationStatus;
+  parameters: TestParameterResult[];
+  testComment: string | null;
+}
+
+export interface OrderTestItemDTO {
+  testItemId: string;
+  catalogTestId: string | null;
+  testName: string;
+  sampleStatus: SampleStatus;
+  sampleUpdatedAtIso: string;
+  resultStatus: ResultStatus;
+  resultUpdatedAtIso: string | null;
+  verificationStatus: VerificationStatus;
+  parameters: TestParameterResult[];
+  testComment: string | null;
+}
+
+export type DeliveryStatus =
+  | "not_ready"
+  | "ready"
+  | "shared_whatsapp"
+  | "delivered";
+
+export interface TestOrderDoc {
+  id: string;
+  orderNumber: string;
+  patientId: string;
+  patientCodeSnapshot: string;
+  patientNameSnapshot: string;
+  patientMobileSnapshot: string | null;
+  appointmentId: string | null;
+  visitId: string | null;
+  referringDoctor: string | null;
+  orderDate: string; // YYYY-MM-DD (IST)
+  orderedAt: Timestamp;
+  tests: OrderTestItem[];
+  overallSampleStatus: SampleStatus;
+  overallResultStatus: ResultStatus;
+  overallVerificationStatus: VerificationStatus;
+  latestDraftReportId: string | null;
+  activeVerifiedReportId: string | null;
+  deliveryStatus: DeliveryStatus;
+  notes: string | null;
+  resultRevision: number;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface TestOrderDTO {
+  id: string;
+  orderNumber: string;
+  patientId: string;
+  patientCodeSnapshot: string;
+  patientNameSnapshot: string;
+  patientMobileSnapshot: string | null;
+  appointmentId: string | null;
+  visitId: string | null;
+  referringDoctor: string | null;
+  orderDate: string;
+  orderedAtIso: string;
+  tests: OrderTestItemDTO[];
+  overallSampleStatus: SampleStatus;
+  overallResultStatus: ResultStatus;
+  overallVerificationStatus: VerificationStatus;
+  latestDraftReportId: string | null;
+  activeVerifiedReportId: string | null;
+  deliveryStatus: DeliveryStatus;
+  notes: string | null;
+  resultRevision: number;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface DashboardKpisDTO {
+  todayDateIst: string;
+  todaysPatientsCount: number;
+  todaysAppointmentsCount: number;
+  testsInProgressCount: number;
+  reportsPendingVerificationCount: number;
+  reportsReadyForDeliveryCount: number;
+  todaysRevenuePaise: number;
+  outstandingPaymentsPaise: number;
+}
+
 export interface ClinicAuditLogDoc {
   id: string;
   actorUserId: string;

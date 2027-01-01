@@ -2,165 +2,298 @@ import { Suspense } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Building2,
+  CalendarClock,
   CheckCircle2,
+  ClipboardCheck,
   Clock,
-  Lock,
-  Settings,
+  FlaskConical,
+  IndianRupee,
+  Plus,
+  UserPlus,
+  Users,
+  Wallet,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/glass/EmptyState";
 import { GlassCard } from "@/components/glass/GlassCard";
+import { GlassStatCard } from "@/components/glass/GlassStatCard";
 import { PageHeader } from "@/components/glass/PageHeader";
 import { StatusPill } from "@/components/glass/StatusPill";
 import { requireClinicContext } from "@/lib/auth/tenant-context";
+import { getClinicDashboardSnapshot } from "@/lib/services/dashboard-service";
+import { formatInrFromPaise } from "@/lib/utils/currency";
+import { formatDisplayDate, formatDisplayTime } from "@/lib/utils/date";
 
-async function DashboardFoundationContent() {
+async function LiveDashboardContent() {
   const ctx = await requireClinicContext();
-  const hasLogo = Boolean(ctx.clinic.logoStoragePath);
+  const snapshot = await getClinicDashboardSnapshot(ctx.clinicId);
+  const { kpis, todaysAppointments, activeOrders } = snapshot;
+
+  const isDefaultClinicName =
+    ctx.clinic.name === "My Diagnostic Clinic" ||
+    ctx.clinic.name.endsWith("'s Clinic");
 
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Clinic Operations Workspace"
-        title={`Welcome, ${ctx.clinic.name}`}
-        description="Phase 1 foundation is active. Your multi-tenant workspace, Clerk authentication, and private cloud storage are secured."
+        eyebrow={`Daily Operations · ${formatDisplayDate(kpis.todayDateIst)}`}
+        title={ctx.clinic.name}
+        description="Today's patients, scheduled & walk-in appointments, active blood tests, verification status, and revenue snapshot."
         actions={
-          <Button
-            asChild
-            className="aqua-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
-          >
-            <Link href="/settings">
-              <Settings className="size-4" />
-              Clinic Settings
-            </Link>
-          </Button>
+          <>
+            <Button
+              asChild
+              variant="outline"
+              className="h-10 rounded-xl border-white/85 bg-white/80"
+            >
+              <Link href="/appointments?new=1">
+                <UserPlus className="size-4 text-sky-700" />
+                Walk-in / Appointment
+              </Link>
+            </Button>
+            <Button
+              asChild
+              className="aqua-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
+            >
+              <Link href="/orders/new">
+                <Plus className="size-4" />
+                New Test Order
+              </Link>
+            </Button>
+          </>
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <GlassCard className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
-              <Building2 className="size-5" />
-            </div>
-            <StatusPill status={ctx.clinic.status} />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-slate-900">
-              Clinic Profile
-            </p>
-            <p className="mt-1 text-xs text-slate-600">
-              {ctx.clinic.address || "Address not set yet — update in Settings"}
-            </p>
-            <p className="mt-1 font-mono text-xs text-slate-500">
-              Contact:{" "}
-              {ctx.clinic.contactNumber || "Not set yet"}
-            </p>
-          </div>
-        </GlassCard>
-
-        <GlassCard className="space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700">
-              <Lock className="size-5" />
-            </div>
-            <StatusPill status="active" label="Isolated" tone="emerald" />
-          </div>
-          <div>
-            <p className="text-sm font-semibold text-slate-900">
-              Tenant Isolation Active
-            </p>
-            <p className="mt-1 text-xs text-slate-600">
-              Clinic ID{" "}
-              <span className="font-mono font-medium text-slate-800">
-                {ctx.clinicId}
-              </span>{" "}
-              is verified server-side on every request.
-            </p>
-          </div>
-        </GlassCard>
-
-        <GlassCard className="space-y-3 sm:col-span-2 lg:col-span-1">
-          <div className="flex items-center justify-between">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-700">
-              <CheckCircle2 className="size-5" />
-            </div>
-            <StatusPill
-              status={hasLogo ? "active" : "pending"}
-              label={hasLogo ? "Logo Ready" : "Logo Optional"}
-              tone={hasLogo ? "emerald" : "sky"}
-            />
-          </div>
-          <div className="space-y-2">
-            <p className="text-sm font-semibold text-slate-900">
-              Clinic Branding
-            </p>
-            <p className="text-xs text-slate-600">
-              {hasLogo
-                ? "Your clinic logo is saved in private cloud storage."
-                : "Upload your clinic logo in Settings for headers and A4 invoices."}
-            </p>
-            <Link
-              href="/settings"
-              className="inline-flex items-center gap-1 text-xs font-semibold text-sky-700 hover:text-sky-800"
-            >
-              Manage branding <ArrowRight className="size-3.5" />
+      {isDefaultClinicName && !ctx.clinic.address ? (
+        <GlassCard
+          variant="subtle"
+          padding="sm"
+          className="flex flex-wrap items-center justify-between gap-3 border-sky-200 bg-sky-50/75"
+        >
+          <p className="text-xs text-slate-700">
+            Customize your clinic name, address, and contact number in{" "}
+            <strong>Clinic Settings</strong> whenever you are ready.
+          </p>
+          <Button
+            asChild
+            size="xs"
+            variant="outline"
+            className="rounded-lg border-sky-200 bg-white text-sky-800"
+          >
+            <Link href="/settings">
+              Open Settings <ArrowRight className="size-3.5" />
             </Link>
-          </div>
+          </Button>
         </GlassCard>
+      ) : null}
+
+      {/* 7 Core Daily KPIs */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <GlassStatCard
+          label="Today's Patients"
+          value={kpis.todaysPatientsCount}
+          hint="Registered or visited today"
+          icon={<Users className="size-4" />}
+          tone="sky"
+          href="/patients"
+        />
+        <GlassStatCard
+          label="Today's Appointments"
+          value={kpis.todaysAppointmentsCount}
+          hint="Scheduled & walk-in visits"
+          icon={<CalendarClock className="size-4" />}
+          tone="aqua"
+          href="/appointments"
+        />
+        <GlassStatCard
+          label="Tests in Progress"
+          value={kpis.testsInProgressCount}
+          hint="Collected, processing, or awaiting entry"
+          icon={<FlaskConical className="size-4" />}
+          tone="amber"
+          href="/orders"
+        />
+        <GlassStatCard
+          label="Pending Verification"
+          value={kpis.reportsPendingVerificationCount}
+          hint="Awaiting external professional sign-off"
+          icon={<ClipboardCheck className="size-4" />}
+          tone="amber"
+          href="/orders"
+        />
+        <GlassStatCard
+          label="Ready for Delivery"
+          value={kpis.reportsReadyForDeliveryCount}
+          hint="Verified reports ready to share"
+          icon={<CheckCircle2 className="size-4" />}
+          tone="emerald"
+          href="/orders"
+        />
+        <GlassStatCard
+          label="Today's Revenue"
+          value={formatInrFromPaise(kpis.todaysRevenuePaise)}
+          hint="Cash & UPI collected today"
+          icon={<IndianRupee className="size-4" />}
+          tone="emerald"
+        />
+        <GlassStatCard
+          label="Outstanding Payments"
+          value={formatInrFromPaise(kpis.outstandingPaymentsPaise)}
+          hint="Unpaid & partial invoice balances"
+          icon={<Wallet className="size-4" />}
+          tone="rose"
+        />
       </div>
 
-      <GlassCard variant="subtle" className="space-y-3">
-        <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-          <Clock className="size-4 text-sky-600" />
-          Next Implementation Phases
-        </div>
-        <div className="grid gap-3 text-xs text-slate-600 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-white/80 bg-white/60 p-3">
-            <p className="font-semibold text-slate-900">Phase 2 — Daily Ops</p>
-            <p className="mt-1">
-              Live KPI dashboard, Patients, Appointments, Test Orders &amp;
-              Sample Tracking.
-            </p>
+      {/* Focused Daily Queues */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <GlassCard className="space-y-4">
+          <div className="flex items-center justify-between border-b border-white/75 pb-3">
+            <div className="flex items-center gap-2">
+              <CalendarClock className="size-4 text-sky-600" />
+              <h2 className="text-base font-semibold text-slate-900">
+                Today&apos;s Appointments &amp; Walk-ins
+              </h2>
+            </div>
+            <Link
+              href="/appointments"
+              className="text-xs font-semibold text-sky-700 hover:underline"
+            >
+              View all
+            </Link>
           </div>
-          <div className="rounded-xl border border-white/80 bg-white/60 p-3">
-            <p className="font-semibold text-slate-900">
-              Phase 3 — Results &amp; Reports
-            </p>
-            <p className="mt-1">
-              Manual result entry, Draft PDFs, External verification &amp;
-              WhatsApp sharing.
-            </p>
+
+          {todaysAppointments.length === 0 ? (
+            <EmptyState
+              icon={<CalendarClock className="size-5" />}
+              title="No appointments scheduled today"
+              description="Add a walk-in or scheduled visit to start today's patient queue."
+              action={
+                <Button
+                  asChild
+                  size="sm"
+                  className="aqua-gradient-btn rounded-xl border-0 text-white"
+                >
+                  <Link href="/appointments?new=1">Add Walk-in / Visit</Link>
+                </Button>
+              }
+            />
+          ) : (
+            <div className="space-y-2.5">
+              {todaysAppointments.map((appt) => (
+                <div
+                  key={appt.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/65 px-3.5 py-2.5"
+                >
+                  <div>
+                    <Link
+                      href={`/patients/${appt.patientId}`}
+                      className="text-sm font-semibold text-slate-900 hover:text-sky-700"
+                    >
+                      {appt.patientNameSnapshot}
+                    </Link>
+                    <p className="font-mono text-[11px] text-slate-500">
+                      {formatDisplayTime(appt.scheduledTime)} ·{" "}
+                      {appt.patientCodeSnapshot}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <StatusPill status={appt.visitType} />
+                    <StatusPill status={appt.status} />
+                    {appt.status === "scheduled" && !appt.convertedOrderId ? (
+                      <Button
+                        asChild
+                        size="xs"
+                        className="aqua-gradient-btn rounded-lg border-0 text-white"
+                      >
+                        <Link
+                          href={`/orders/new?patientId=${appt.patientId}&appointmentId=${appt.id}`}
+                        >
+                          Order
+                        </Link>
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </GlassCard>
+
+        <GlassCard className="space-y-4">
+          <div className="flex items-center justify-between border-b border-white/75 pb-3">
+            <div className="flex items-center gap-2">
+              <Clock className="size-4 text-amber-600" />
+              <h2 className="text-base font-semibold text-slate-900">
+                Active Test Orders
+              </h2>
+            </div>
+            <Link
+              href="/orders"
+              className="text-xs font-semibold text-sky-700 hover:underline"
+            >
+              View all
+            </Link>
           </div>
-          <div className="rounded-xl border border-white/80 bg-white/60 p-3">
-            <p className="font-semibold text-slate-900">
-              Phase 4 — Billing &amp; Inventory
-            </p>
-            <p className="mt-1">
-              Paise-accurate Cash/UPI invoices, A4 printing &amp; low-stock
-              alerts.
-            </p>
-          </div>
-          <div className="rounded-xl border border-white/80 bg-white/60 p-3">
-            <p className="font-semibold text-slate-900">
-              Phase 5 — Admin &amp; Export
-            </p>
-            <p className="mt-1">
-              Complete clinic ZIP export &amp; Super Admin platform controls.
-            </p>
-          </div>
-        </div>
-      </GlassCard>
+
+          {activeOrders.length === 0 ? (
+            <EmptyState
+              icon={<FlaskConical className="size-5" />}
+              title="No active orders in progress"
+              description="Create a new blood test order to track samples from collection to completion."
+              action={
+                <Button
+                  asChild
+                  size="sm"
+                  className="aqua-gradient-btn rounded-xl border-0 text-white"
+                >
+                  <Link href="/orders/new">Create Test Order</Link>
+                </Button>
+              }
+            />
+          ) : (
+            <div className="space-y-2.5">
+              {activeOrders.map((order) => (
+                <div
+                  key={order.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/65 px-3.5 py-2.5"
+                >
+                  <div className="min-w-0">
+                    <Link
+                      href={`/orders/${order.id}`}
+                      className="font-mono text-xs font-bold text-sky-800 hover:underline"
+                    >
+                      {order.orderNumber}
+                    </Link>
+                    <p className="truncate text-xs font-medium text-slate-800">
+                      {order.patientNameSnapshot} · {order.tests.length} test(s)
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <StatusPill status={order.overallSampleStatus} />
+                    <Button
+                      asChild
+                      size="xs"
+                      variant="outline"
+                      className="rounded-lg bg-white/85"
+                    >
+                      <Link href={`/orders/${order.id}`}>Update</Link>
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </GlassCard>
+      </div>
     </div>
   );
 }
 
 export default function DashboardPage() {
   return (
-    <Suspense
-      fallback={<GlassCard className="h-64 animate-pulse" />}
-    >
-      <DashboardFoundationContent />
+    <Suspense fallback={<GlassCard className="h-96 animate-pulse" />}>
+      <LiveDashboardContent />
     </Suspense>
   );
 }
