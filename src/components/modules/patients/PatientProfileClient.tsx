@@ -15,9 +15,11 @@ import {
   Loader2,
   MessageCircle,
   PhoneOff,
+  Printer,
   ReceiptIndianRupee,
   Save,
   Stethoscope,
+  Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -36,10 +38,13 @@ import {
   patientClinicalUpdateSchema,
   type PatientClinicalUpdateValues,
 } from "@/lib/validation/patient";
+import { RecordPaymentDialog } from "@/components/modules/billing/RecordPaymentDialog";
 import { WhatsAppShareDialog } from "@/components/modules/reports/WhatsAppShareDialog";
 import type {
   AppointmentDTO,
+  InvoiceDTO,
   PatientDTO,
+  PaymentDTO,
   ReportDTO,
   TestOrderDTO,
 } from "@/types/domain";
@@ -49,17 +54,24 @@ export function PatientProfileClient({
   appointments,
   orders,
   reports,
+  invoices,
+  payments,
 }: {
   initialPatient: PatientDTO;
   appointments: AppointmentDTO[];
   orders: TestOrderDTO[];
   reports: ReportDTO[];
+  invoices: InvoiceDTO[];
+  payments: PaymentDTO[];
 }) {
   const router = useRouter();
   const [patient, setPatient] = React.useState(initialPatient);
   const [activeTab, setActiveTab] = React.useState("overview");
   const [saving, setSaving] = React.useState(false);
   const [shareReport, setShareReport] = React.useState<ReportDTO | null>(null);
+  const [payingInvoice, setPayingInvoice] = React.useState<InvoiceDTO | null>(
+    null
+  );
 
   const {
     register,
@@ -168,12 +180,20 @@ export function PatientProfileClient({
             <Button
               type="button"
               variant="outline"
-              disabled
-              title="Billing & payments unlock in Phase 4"
-              className="h-10 rounded-xl border-white/85 bg-white/60 text-slate-500"
+              onClick={() => {
+                const openInv = invoices.find(
+                  (i) => i.balanceDuePaise > 0 && i.status !== "void"
+                );
+                if (openInv) {
+                  setPayingInvoice(openInv);
+                } else {
+                  setActiveTab("billing");
+                }
+              }}
+              className="h-10 rounded-xl border-white/85 bg-white/80"
             >
-              <ReceiptIndianRupee className="size-4" />
-              Record Payment (Phase 4)
+              <ReceiptIndianRupee className="size-4 text-emerald-700" />
+              Record Payment
             </Button>
             <Button
               asChild
@@ -641,12 +661,127 @@ export function PatientProfileClient({
           )}
         </TabsContent>
 
-        <TabsContent value="billing">
-          <EmptyState
-            icon={<ReceiptIndianRupee className="size-6" />}
-            title="Invoices & Payments (Phase 4)"
-            description={`Current outstanding balance: ${formatInrFromPaise(patient.totalOutstandingPaise)}. Manual billing, Cash/UPI payments, and A4 receipts will activate in Phase 4.`}
-          />
+        <TabsContent value="billing" className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-xs text-slate-600">
+              Outstanding Balance:{" "}
+              <strong className="font-mono text-sm text-rose-700">
+                {formatInrFromPaise(patient.totalOutstandingPaise)}
+              </strong>
+            </p>
+            <Button
+              asChild
+              size="sm"
+              className="aqua-gradient-btn rounded-xl border-0 text-white"
+            >
+              <Link href={`/billing?patientId=${patient.id}&new=1`}>
+                <ReceiptIndianRupee className="size-3.5" />
+                Create Invoice
+              </Link>
+            </Button>
+          </div>
+
+          {invoices.length === 0 ? (
+            <EmptyState
+              icon={<ReceiptIndianRupee className="size-6" />}
+              title="No invoices recorded yet"
+              description="Create a manual invoice for this patient to record Cash or UPI payments."
+            />
+          ) : (
+            <GlassCard className="space-y-3">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Invoice History ({invoices.length})
+              </h3>
+              {invoices.map((inv) => (
+                <div
+                  key={inv.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/80 bg-white/70 p-3 text-xs"
+                >
+                  <div>
+                    <Link
+                      href={`/billing/${inv.id}`}
+                      className="font-mono text-sm font-bold text-sky-800 hover:underline"
+                    >
+                      {inv.invoiceNumber}
+                    </Link>
+                    <p className="text-slate-500">
+                      {formatDisplayDate(inv.invoiceDate)} · Net:{" "}
+                      {formatInrFromPaise(inv.netAmountPaise)} · Due:{" "}
+                      <span className="font-semibold text-rose-700">
+                        {formatInrFromPaise(inv.balanceDuePaise)}
+                      </span>
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusPill
+                      status={inv.status}
+                      tone={
+                        inv.status === "paid"
+                          ? "emerald"
+                          : inv.status === "partial"
+                            ? "amber"
+                            : inv.status === "void"
+                              ? "slate"
+                              : "rose"
+                      }
+                    />
+                    {inv.balanceDuePaise > 0 && inv.status !== "void" ? (
+                      <Button
+                        type="button"
+                        size="xs"
+                        onClick={() => setPayingInvoice(inv)}
+                        className="rounded-lg border-0 bg-emerald-600 text-white hover:bg-emerald-700"
+                      >
+                        <Wallet className="size-3" />
+                        Pay
+                      </Button>
+                    ) : null}
+                    <Button
+                      asChild
+                      size="xs"
+                      variant="outline"
+                      className="rounded-lg"
+                    >
+                      <Link href={`/billing/${inv.id}/print`}>
+                        <Printer className="size-3" />
+                        A4
+                      </Link>
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </GlassCard>
+          )}
+
+          {payments.length > 0 ? (
+            <GlassCard variant="subtle" className="space-y-3">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Payment Receipts History ({payments.length})
+              </h3>
+              <div className="space-y-2">
+                {payments.map((pay) => (
+                  <div
+                    key={pay.id}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/70 px-3 py-2 text-xs"
+                  >
+                    <div>
+                      <span className="font-mono font-semibold text-slate-900">
+                        {pay.receiptNumber}
+                      </span>{" "}
+                      <span className="text-slate-500">
+                        · {formatDisplayDate(pay.paymentDate)} ·{" "}
+                        {pay.method.toUpperCase()}
+                        {pay.upiReference ? ` (${pay.upiReference})` : ""}
+                      </span>
+                    </div>
+                    <span className="font-mono font-semibold text-emerald-700">
+                      {formatInrFromPaise(pay.amountPaise)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </GlassCard>
+          ) : null}
         </TabsContent>
       </Tabs>
 
@@ -657,6 +792,18 @@ export function PatientProfileClient({
         }}
         report={shareReport}
         patientMobile={patient.mobileNormalized}
+      />
+
+      <RecordPaymentDialog
+        key={payingInvoice?.id ?? "none"}
+        open={Boolean(payingInvoice)}
+        onOpenChange={(open) => {
+          if (!open) setPayingInvoice(null);
+        }}
+        invoice={payingInvoice}
+        onRecorded={() => {
+          router.refresh();
+        }}
       />
     </div>
   );

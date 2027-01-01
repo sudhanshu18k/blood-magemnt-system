@@ -444,6 +444,146 @@ export interface ReportShareLinkDTO {
   createdAtIso: string;
 }
 
+export type InvoiceStatus = "unpaid" | "partial" | "paid" | "void";
+export type PaymentMethod = "cash" | "upi";
+
+export interface InvoiceLineItem {
+  lineId: string;
+  description: string;
+  amountPaise: number;
+}
+
+export interface InvoiceDoc {
+  id: string;
+  invoiceNumber: string;
+  patientId: string;
+  patientCodeSnapshot: string;
+  patientNameSnapshot: string;
+  patientMobileSnapshot: string | null;
+  orderId: string | null;
+  orderNumberSnapshot: string | null;
+  visitId: string | null;
+  invoiceDate: string; // YYYY-MM-DD (IST)
+  lineItems: InvoiceLineItem[];
+  subtotalPaise: number;
+  discountPaise: number;
+  netAmountPaise: number;
+  paidAmountPaise: number;
+  balanceDuePaise: number;
+  status: InvoiceStatus;
+  notes: string | null;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface InvoiceDTO {
+  id: string;
+  invoiceNumber: string;
+  patientId: string;
+  patientCodeSnapshot: string;
+  patientNameSnapshot: string;
+  patientMobileSnapshot: string | null;
+  orderId: string | null;
+  orderNumberSnapshot: string | null;
+  visitId: string | null;
+  invoiceDate: string;
+  lineItems: InvoiceLineItem[];
+  subtotalPaise: number;
+  discountPaise: number;
+  netAmountPaise: number;
+  paidAmountPaise: number;
+  balanceDuePaise: number;
+  status: InvoiceStatus;
+  notes: string | null;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface PaymentDoc {
+  id: string;
+  receiptNumber: string;
+  invoiceId: string;
+  invoiceNumberSnapshot: string;
+  patientId: string;
+  patientNameSnapshot: string;
+  amountPaise: number;
+  method: PaymentMethod;
+  upiReference: string | null;
+  paymentDate: string; // YYYY-MM-DD (IST)
+  paidAt: Timestamp;
+  notes: string | null;
+  recordedByUserId: string;
+  createdAt: Timestamp;
+}
+
+export interface PaymentDTO {
+  id: string;
+  receiptNumber: string;
+  invoiceId: string;
+  invoiceNumberSnapshot: string;
+  patientId: string;
+  patientNameSnapshot: string;
+  amountPaise: number;
+  method: PaymentMethod;
+  upiReference: string | null;
+  paymentDate: string;
+  paidAtIso: string;
+  notes: string | null;
+  recordedByUserId: string;
+  createdAtIso: string;
+}
+
+export interface InventoryItemDoc {
+  id: string;
+  name: string;
+  nameLower: string;
+  category: string;
+  unit: string;
+  availableQuantity: number;
+  minimumStockQuantity: number;
+  isLowStock: boolean;
+  notes: string | null;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface InventoryItemDTO {
+  id: string;
+  name: string;
+  category: string;
+  unit: string;
+  availableQuantity: number;
+  minimumStockQuantity: number;
+  isLowStock: boolean;
+  notes: string | null;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface StockAdjustmentDoc {
+  id: string;
+  itemId: string;
+  itemNameSnapshot: string;
+  delta: number;
+  previousQuantity: number;
+  newQuantity: number;
+  reason: string;
+  adjustedByUserId: string;
+  createdAt: Timestamp;
+}
+
+export interface StockAdjustmentDTO {
+  id: string;
+  itemId: string;
+  itemNameSnapshot: string;
+  delta: number;
+  previousQuantity: number;
+  newQuantity: number;
+  reason: string;
+  adjustedByUserId: string;
+  createdAtIso: string;
+}
+
 export interface ClinicSettingsDTO {
   id: string;
   name: string;

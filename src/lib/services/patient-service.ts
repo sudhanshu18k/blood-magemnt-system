@@ -13,13 +13,18 @@ import type {
 import type {
   AppointmentDTO,
   AppointmentDoc,
+  InvoiceDTO,
+  InvoiceDoc,
   PatientDTO,
   PatientDoc,
+  PaymentDTO,
+  PaymentDoc,
   ReportDTO,
   ReportDoc,
   TestOrderDTO,
   TestOrderDoc,
 } from "@/types/domain";
+import { toInvoiceDTO, toPaymentDTO } from "@/lib/services/billing-service";
 import { toReportDTO } from "@/lib/services/report-service";
 
 export class DuplicatePatientMobileError extends AppError {
@@ -346,11 +351,20 @@ export async function getPatientProfileBundle(
   appointments: AppointmentDTO[];
   orders: TestOrderDTO[];
   reports: ReportDTO[];
+  invoices: InvoiceDTO[];
+  payments: PaymentDTO[];
 }> {
   const db = getAdminDb();
   const clinicRef = db.collection("clinics").doc(clinicId);
 
-  const [patientSnap, apptsSnap, ordersSnap, reportsSnap] = await Promise.all([
+  const [
+    patientSnap,
+    apptsSnap,
+    ordersSnap,
+    reportsSnap,
+    invoicesSnap,
+    paymentsSnap,
+  ] = await Promise.all([
     clinicRef.collection("patients").doc(patientId).get(),
     clinicRef
       .collection("appointments")
@@ -362,6 +376,14 @@ export async function getPatientProfileBundle(
       .get(),
     clinicRef
       .collection("reports")
+      .where("patientId", "==", patientId)
+      .get(),
+    clinicRef
+      .collection("invoices")
+      .where("patientId", "==", patientId)
+      .get(),
+    clinicRef
+      .collection("payments")
       .where("patientId", "==", patientId)
       .get(),
   ]);
@@ -385,10 +407,22 @@ export async function getPatientProfileBundle(
     .sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis())
     .map(toReportDTO);
 
+  const invoices = invoicesSnap.docs
+    .map((d) => d.data() as InvoiceDoc)
+    .sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis())
+    .map(toInvoiceDTO);
+
+  const payments = paymentsSnap.docs
+    .map((d) => d.data() as PaymentDoc)
+    .sort((a, b) => b.paidAt.toMillis() - a.paidAt.toMillis())
+    .map(toPaymentDTO);
+
   return {
     patient: toPatientDTO(patientSnap.data() as PatientDoc),
     appointments,
     orders,
     reports,
+    invoices,
+    payments,
   };
 }

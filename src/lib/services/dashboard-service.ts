@@ -11,15 +11,19 @@ import type {
   AppointmentDTO,
   AppointmentDoc,
   DashboardKpisDTO,
+  InventoryItemDTO,
+  InventoryItemDoc,
   PatientDoc,
   TestOrderDTO,
   TestOrderDoc,
 } from "@/types/domain";
+import { toInventoryItemDTO } from "@/lib/services/inventory-service";
 
 export interface ClinicDashboardSnapshot {
   kpis: DashboardKpisDTO;
   todaysAppointments: AppointmentDTO[];
   activeOrders: TestOrderDTO[];
+  lowStockItems: InventoryItemDTO[];
 }
 
 export async function getClinicDashboardSnapshot(
@@ -38,6 +42,7 @@ export async function getClinicDashboardSnapshot(
     todaysPatientsSnap,
     todaysPaymentsSnap,
     openInvoicesSnap,
+    lowStockSnap,
   ] = await Promise.all([
     clinicRef
       .collection("appointments")
@@ -59,6 +64,10 @@ export async function getClinicDashboardSnapshot(
     clinicRef
       .collection("invoices")
       .where("balanceDuePaise", ">", 0)
+      .get(),
+    clinicRef
+      .collection("inventoryItems")
+      .where("isLowStock", "==", true)
       .get(),
   ]);
 
@@ -143,6 +152,10 @@ export async function getClinicDashboardSnapshot(
     .slice(0, 8)
     .map(toTestOrderDTOFromDoc);
 
+  const lowStockItems = lowStockSnap.docs
+    .map((d) => toInventoryItemDTO(d.data() as InventoryItemDoc))
+    .slice(0, 6);
+
   return {
     kpis: {
       todayDateIst,
@@ -158,5 +171,6 @@ export async function getClinicDashboardSnapshot(
     },
     todaysAppointments: todaysApptsDocs.slice(0, 8).map(toAppointmentDTOFromDoc),
     activeOrders,
+    lowStockItems,
   };
 }

@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   FlaskConical,
   Loader2,
+  ReceiptIndianRupee,
   User,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -91,16 +92,29 @@ export function OrderWorkbenchClient({
         title={order.orderNumber}
         description={`Patient: ${order.patientNameSnapshot} (${order.patientCodeSnapshot})`}
         actions={
-          <Button
-            asChild
-            variant="outline"
-            className="h-10 rounded-xl border-white/85 bg-white/80"
-          >
-            <Link href={`/patients/${order.patientId}`}>
-              <User className="size-4 text-sky-700" />
-              Open Patient Profile
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              asChild
+              variant="outline"
+              className="h-10 rounded-xl border-white/85 bg-white/80"
+            >
+              <Link href={`/patients/${order.patientId}`}>
+                <User className="size-4 text-sky-700" />
+                Patient Profile
+              </Link>
+            </Button>
+            <Button
+              asChild
+              className="aqua-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
+            >
+              <Link
+                href={`/billing?patientId=${order.patientId}&orderId=${order.id}&new=1`}
+              >
+                <ReceiptIndianRupee className="size-4" />
+                Create Invoice
+              </Link>
+            </Button>
+          </div>
         }
       />
 

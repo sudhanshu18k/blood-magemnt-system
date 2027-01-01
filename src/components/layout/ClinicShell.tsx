@@ -78,15 +78,13 @@ const navItems: NavItem[] = [
     label: "Billing",
     href: "/billing",
     icon: ReceiptIndianRupee,
-    enabled: false,
-    phaseHint: "Phase 4",
+    enabled: true,
   },
   {
     label: "Inventory",
     href: "/inventory",
     icon: Package,
-    enabled: false,
-    phaseHint: "Phase 4",
+    enabled: true,
   },
   {
     label: "Settings",
@@ -275,7 +273,7 @@ export function ClinicShell({
           <SafeUserButton />
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:max-w-none print:p-0">
           {children}
         </main>
       </div>

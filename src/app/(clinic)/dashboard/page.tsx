@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import {
+  AlertTriangle,
   ArrowRight,
   CalendarClock,
   CheckCircle2,
@@ -27,7 +28,7 @@ import { formatDisplayDate, formatDisplayTime } from "@/lib/utils/date";
 async function LiveDashboardContent() {
   const ctx = await requireClinicContext();
   const snapshot = await getClinicDashboardSnapshot(ctx.clinicId);
-  const { kpis, todaysAppointments, activeOrders } = snapshot;
+  const { kpis, todaysAppointments, activeOrders, lowStockItems } = snapshot;
 
   const isDefaultClinicName =
     ctx.clinic.name === "My Diagnostic Clinic" ||
@@ -87,6 +88,34 @@ async function LiveDashboardContent() {
         </GlassCard>
       ) : null}
 
+      {lowStockItems.length > 0 ? (
+        <GlassCard
+          variant="subtle"
+          padding="sm"
+          className="flex flex-wrap items-center justify-between gap-3 border-rose-200 bg-rose-50/80"
+        >
+          <div className="flex items-center gap-2 text-xs text-rose-900">
+            <AlertTriangle className="size-4 shrink-0 text-rose-600" />
+            <span>
+              <strong>Low-Stock Alert:</strong>{" "}
+              {lowStockItems
+                .map((i) => `${i.name} (${i.availableQuantity} ${i.unit})`)
+                .join(", ")}
+            </span>
+          </div>
+          <Button
+            asChild
+            size="xs"
+            variant="outline"
+            className="rounded-lg border-rose-200 bg-white text-rose-800"
+          >
+            <Link href="/inventory?lowStock=1">
+              Manage Stock <ArrowRight className="size-3.5" />
+            </Link>
+          </Button>
+        </GlassCard>
+      ) : null}
+
       {/* 7 Core Daily KPIs */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <GlassStatCard
@@ -135,6 +164,7 @@ async function LiveDashboardContent() {
           hint="Cash & UPI collected today"
           icon={<IndianRupee className="size-4" />}
           tone="emerald"
+          href="/billing"
         />
         <GlassStatCard
           label="Outstanding Payments"
@@ -142,6 +172,7 @@ async function LiveDashboardContent() {
           hint="Unpaid & partial invoice balances"
           icon={<Wallet className="size-4" />}
           tone="rose"
+          href="/billing"
         />
       </div>
 

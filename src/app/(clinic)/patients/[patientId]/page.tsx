@@ -34,6 +34,8 @@ async function PatientProfileLoader({
       appointments={bundle.appointments}
       orders={bundle.orders}
       reports={bundle.reports}
+      invoices={bundle.invoices}
+      payments={bundle.payments}
     />
   );
 }
