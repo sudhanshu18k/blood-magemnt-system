@@ -1,0 +1,13 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // LabSync enforces strict server-side multi-tenant isolation.
+    // All reads and writes are executed through Next.js Server Components,
+    // Server Actions, and Route Handlers using the Firebase Admin SDK after
+    // Clerk authentication and server-verified clinic membership checks.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
