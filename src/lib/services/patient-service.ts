@@ -15,9 +15,12 @@ import type {
   AppointmentDoc,
   PatientDTO,
   PatientDoc,
+  ReportDTO,
+  ReportDoc,
   TestOrderDTO,
   TestOrderDoc,
 } from "@/types/domain";
+import { toReportDTO } from "@/lib/services/report-service";
 
 export class DuplicatePatientMobileError extends AppError {
   constructor(existingPatient: PatientDTO) {
@@ -342,11 +345,12 @@ export async function getPatientProfileBundle(
   patient: PatientDTO;
   appointments: AppointmentDTO[];
   orders: TestOrderDTO[];
+  reports: ReportDTO[];
 }> {
   const db = getAdminDb();
   const clinicRef = db.collection("clinics").doc(clinicId);
 
-  const [patientSnap, apptsSnap, ordersSnap] = await Promise.all([
+  const [patientSnap, apptsSnap, ordersSnap, reportsSnap] = await Promise.all([
     clinicRef.collection("patients").doc(patientId).get(),
     clinicRef
       .collection("appointments")
@@ -354,6 +358,10 @@ export async function getPatientProfileBundle(
       .get(),
     clinicRef
       .collection("testOrders")
+      .where("patientId", "==", patientId)
+      .get(),
+    clinicRef
+      .collection("reports")
       .where("patientId", "==", patientId)
       .get(),
   ]);
@@ -372,9 +380,15 @@ export async function getPatientProfileBundle(
     .sort((a, b) => b.orderedAt.toMillis() - a.orderedAt.toMillis())
     .map(toTestOrderDTOFromDoc);
 
+  const reports = reportsSnap.docs
+    .map((d) => d.data() as ReportDoc)
+    .sort((a, b) => b.createdAt.toMillis() - a.createdAt.toMillis())
+    .map(toReportDTO);
+
   return {
     patient: toPatientDTO(patientSnap.data() as PatientDoc),
     appointments,
     orders,
+    reports,
   };
 }

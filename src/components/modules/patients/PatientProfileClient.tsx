@@ -8,9 +8,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowLeft,
   CalendarClock,
+  Download,
+  ExternalLink,
   FileText,
   FlaskConical,
   Loader2,
+  MessageCircle,
   PhoneOff,
   ReceiptIndianRupee,
   Save,
@@ -33,9 +36,11 @@ import {
   patientClinicalUpdateSchema,
   type PatientClinicalUpdateValues,
 } from "@/lib/validation/patient";
+import { WhatsAppShareDialog } from "@/components/modules/reports/WhatsAppShareDialog";
 import type {
   AppointmentDTO,
   PatientDTO,
+  ReportDTO,
   TestOrderDTO,
 } from "@/types/domain";
 
@@ -43,15 +48,18 @@ export function PatientProfileClient({
   initialPatient,
   appointments,
   orders,
+  reports,
 }: {
   initialPatient: PatientDTO;
   appointments: AppointmentDTO[];
   orders: TestOrderDTO[];
+  reports: ReportDTO[];
 }) {
   const router = useRouter();
   const [patient, setPatient] = React.useState(initialPatient);
   const [activeTab, setActiveTab] = React.useState("overview");
   const [saving, setSaving] = React.useState(false);
+  const [shareReport, setShareReport] = React.useState<ReportDTO | null>(null);
 
   const {
     register,
@@ -110,8 +118,8 @@ export function PatientProfileClient({
     }
   }
 
-  const verifiedReportsOrders = orders.filter(
-    (o) => o.overallVerificationStatus === "verified"
+  const verifiedReports = reports.filter(
+    (r) => r.kind === "verified" && r.status === "verified"
   );
 
   return (
@@ -228,7 +236,7 @@ export function PatientProfileClient({
             Test Orders &amp; Results ({orders.length})
           </TabsTrigger>
           <TabsTrigger value="reports" className="rounded-xl">
-            Verified Reports ({verifiedReportsOrders.length})
+            Verified Reports ({verifiedReports.length})
           </TabsTrigger>
           <TabsTrigger value="billing" className="rounded-xl">
             Invoices &amp; Payments
@@ -523,14 +531,39 @@ export function PatientProfileClient({
                       </Button>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-2">
+                  <div className="space-y-2">
                     {order.tests.map((test) => (
-                      <span
+                      <div
                         key={test.testItemId}
-                        className="rounded-lg border border-white/80 bg-white/75 px-2.5 py-1 text-xs font-medium text-slate-700"
+                        className="rounded-xl border border-white/80 bg-white/75 px-3 py-2 text-xs"
                       >
-                        {test.testName} ({test.sampleStatus})
-                      </span>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-semibold text-slate-800">
+                            {test.testName}
+                          </span>
+                          <span className="text-[11px] text-slate-500">
+                            Sample: {test.sampleStatus} · Result:{" "}
+                            {test.resultStatus}
+                          </span>
+                        </div>
+                        {test.parameters.length > 0 ? (
+                          <div className="mt-2 grid gap-1.5 sm:grid-cols-2">
+                            {test.parameters.map((param) => (
+                              <div
+                                key={param.parameterId}
+                                className="flex items-center justify-between rounded-lg bg-slate-50/80 px-2.5 py-1"
+                              >
+                                <span className="text-slate-600">
+                                  {param.parameterName}
+                                </span>
+                                <span className="font-mono font-semibold text-slate-900">
+                                  {param.resultValue} {param.unit}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        ) : null}
+                      </div>
                     ))}
                   </div>
                 </GlassCard>
@@ -540,30 +573,68 @@ export function PatientProfileClient({
         </TabsContent>
 
         <TabsContent value="reports">
-          {verifiedReportsOrders.length === 0 ? (
+          {verifiedReports.length === 0 ? (
             <EmptyState
               icon={<FileText className="size-6" />}
               title="No verified PDF reports yet"
-              description="Verified reports appear here once test results are entered and signed by a qualified external professional (Phase 3)."
+              description="Verified reports appear here once test results are entered and signed by a qualified external professional."
             />
           ) : (
-            <GlassCard className="space-y-2">
-              {verifiedReportsOrders.map((order) => (
+            <GlassCard className="space-y-3">
+              {verifiedReports.map((rep) => (
                 <div
-                  key={order.id}
-                  className="flex items-center justify-between rounded-xl bg-white/65 p-3"
+                  key={rep.id}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-white/75 p-3.5"
                 >
                   <div>
                     <p className="font-mono text-sm font-semibold text-slate-900">
-                      {order.orderNumber}
+                      {rep.orderNumberSnapshot} · {rep.fileName}
                     </p>
-                    <p className="text-xs text-slate-500">
-                      {formatDisplayDate(order.orderDate)}
-                    </p>
+                    {rep.verification ? (
+                      <p className="text-xs text-slate-600">
+                        Verified by {rep.verification.reviewerName} (
+                        {rep.verification.reviewerQualification}) on{" "}
+                        {rep.verification.verifiedDate}
+                      </p>
+                    ) : null}
                   </div>
-                  <Button asChild size="xs" variant="outline">
-                    <Link href={`/orders/${order.id}`}>View Order</Link>
-                  </Button>
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      asChild
+                      size="xs"
+                      variant="outline"
+                      className="rounded-lg"
+                    >
+                      <a
+                        href={`/api/reports/${rep.id}/download?disposition=inline`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        <ExternalLink className="size-3" />
+                        Preview
+                      </a>
+                    </Button>
+                    <Button
+                      asChild
+                      size="xs"
+                      variant="outline"
+                      className="rounded-lg"
+                    >
+                      <a href={`/api/reports/${rep.id}/download`}>
+                        <Download className="size-3" />
+                        Download
+                      </a>
+                    </Button>
+                    <Button
+                      type="button"
+                      size="xs"
+                      onClick={() => setShareReport(rep)}
+                      className="rounded-lg border-0 bg-emerald-600 text-white hover:bg-emerald-700"
+                    >
+                      <MessageCircle className="size-3" />
+                      WhatsApp
+                    </Button>
+                  </div>
                 </div>
               ))}
             </GlassCard>
@@ -578,6 +649,15 @@ export function PatientProfileClient({
           />
         </TabsContent>
       </Tabs>
+
+      <WhatsAppShareDialog
+        open={Boolean(shareReport)}
+        onOpenChange={(open) => {
+          if (!open) setShareReport(null);
+        }}
+        report={shareReport}
+        patientMobile={patient.mobileNormalized}
+      />
     </div>
   );
 }

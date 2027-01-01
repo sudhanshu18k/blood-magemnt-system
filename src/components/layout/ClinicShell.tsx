@@ -7,6 +7,7 @@ import { SafeUserButton } from "@/components/auth/SafeUserButton";
 import {
   Activity,
   CalendarClock,
+  FileCheck2,
   FlaskConical,
   LayoutDashboard,
   Menu,
@@ -65,6 +66,12 @@ const navItems: NavItem[] = [
     label: "Test Orders",
     href: "/orders",
     icon: FlaskConical,
+    enabled: true,
+  },
+  {
+    label: "Reports",
+    href: "/reports",
+    icon: FileCheck2,
     enabled: true,
   },
   {

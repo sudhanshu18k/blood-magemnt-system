@@ -33,6 +33,7 @@ async function PatientProfileLoader({
       initialPatient={bundle.patient}
       appointments={bundle.appointments}
       orders={bundle.orders}
+      reports={bundle.reports}
     />
   );
 }

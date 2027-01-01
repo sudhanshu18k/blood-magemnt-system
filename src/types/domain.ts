@@ -324,6 +324,126 @@ export interface PlatformAuditLogDoc {
   createdAt: Timestamp;
 }
 
+export type ReportKind = "draft" | "verified";
+export type ReportStatus =
+  | "draft_pending_verification"
+  | "verified"
+  | "superseded";
+
+export type ReportStorageMode = "firebase_storage" | "on_demand_draft";
+
+export interface VerificationRecord {
+  reviewerName: string;
+  reviewerQualification: string;
+  reviewerRegistrationNo: string | null;
+  verifiedDate: string; // YYYY-MM-DD
+  approvalNotes: string | null;
+  evidenceStoragePath: string | null;
+  evidenceMimeType: string | null;
+  recordedByUserId: string;
+  recordedAt: Timestamp;
+}
+
+export interface VerificationRecordDTO {
+  reviewerName: string;
+  reviewerQualification: string;
+  reviewerRegistrationNo: string | null;
+  verifiedDate: string;
+  approvalNotes: string | null;
+  hasEvidenceAttachment: boolean;
+  recordedByUserId: string;
+  recordedAtIso: string;
+}
+
+export interface DraftOrderSnapshot {
+  clinicName: string;
+  clinicAddress: string;
+  clinicContact: string;
+  orderNumber: string;
+  orderDate: string;
+  patientName: string;
+  patientCode: string;
+  patientAgeYears: number | null;
+  patientGender: string | null;
+  referringDoctor: string | null;
+  tests: {
+    testName: string;
+    testComment: string | null;
+    parameters: TestParameterResult[];
+  }[];
+}
+
+export interface ReportDoc {
+  id: string;
+  orderId: string;
+  orderNumberSnapshot: string;
+  patientId: string;
+  patientNameSnapshot: string;
+  kind: ReportKind;
+  status: ReportStatus;
+  version: number;
+  resultRevisionSnapshot: number;
+  storageMode: ReportStorageMode;
+  storagePath: string | null;
+  draftSnapshot: DraftOrderSnapshot | null;
+  fileName: string;
+  fileSizeBytes: number;
+  mimeType: "application/pdf";
+  verification: VerificationRecord | null;
+  supersededAt: Timestamp | null;
+  supersededReason: string | null;
+  createdByUserId: string;
+  createdAt: Timestamp;
+  updatedAt: Timestamp;
+}
+
+export interface ReportDTO {
+  id: string;
+  orderId: string;
+  orderNumberSnapshot: string;
+  patientId: string;
+  patientNameSnapshot: string;
+  kind: ReportKind;
+  status: ReportStatus;
+  version: number;
+  resultRevisionSnapshot: number;
+  storageMode: ReportStorageMode;
+  fileName: string;
+  fileSizeBytes: number;
+  verification: VerificationRecordDTO | null;
+  supersededAtIso: string | null;
+  supersededReason: string | null;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface ReportShareTokenDoc {
+  tokenHash: string;
+  clinicId: string;
+  patientId: string;
+  orderId: string;
+  reportId: string;
+  reportVersion: number;
+  createdByUserId: string;
+  expiresAt: Timestamp;
+  revokedAt: Timestamp | null;
+  revokeReason: string | null;
+  lastAccessedAt: Timestamp | null;
+  accessCount: number;
+  createdAt: Timestamp;
+}
+
+export interface ReportShareLinkDTO {
+  tokenHash: string;
+  reportId: string;
+  shareUrl: string;
+  whatsappUrl: string | null;
+  prefilledMessage: string;
+  hasMobile: boolean;
+  expiresAtIso: string;
+  createdAtIso: string;
+}
+
 export interface ClinicSettingsDTO {
   id: string;
   name: string;

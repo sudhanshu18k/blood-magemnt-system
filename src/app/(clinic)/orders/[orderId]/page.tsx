@@ -4,8 +4,9 @@ import { GlassCard } from "@/components/glass/GlassCard";
 import { OrderWorkbenchClient } from "@/components/modules/orders/OrderWorkbenchClient";
 import { requireClinicContext } from "@/lib/auth/tenant-context";
 import { getTestOrderByIdForClinic } from "@/lib/services/order-service";
+import { listReportsForOrder } from "@/lib/services/report-service";
 import { NotFoundError } from "@/lib/utils/errors";
-import type { TestOrderDTO } from "@/types/domain";
+import type { ReportDTO, TestOrderDTO } from "@/types/domain";
 
 async function OrderDetailLoader({
   paramsPromise,
@@ -16,8 +17,13 @@ async function OrderDetailLoader({
   const { orderId } = await paramsPromise;
 
   let order: TestOrderDTO | null = null;
+  let reports: ReportDTO[] = [];
+
   try {
-    order = await getTestOrderByIdForClinic(ctx.clinicId, orderId);
+    [order, reports] = await Promise.all([
+      getTestOrderByIdForClinic(ctx.clinicId, orderId),
+      listReportsForOrder(ctx.clinicId, orderId),
+    ]);
   } catch (err) {
     if (!(err instanceof NotFoundError)) {
       throw err;
@@ -28,7 +34,15 @@ async function OrderDetailLoader({
     notFound();
   }
 
-  return <OrderWorkbenchClient key={order.updatedAtIso} initialOrder={order} />;
+  const refreshKey = `${order.updatedAtIso}-${reports[0]?.updatedAtIso ?? "none"}`;
+
+  return (
+    <OrderWorkbenchClient
+      key={refreshKey}
+      initialOrder={order}
+      initialReports={reports}
+    />
+  );
 }
 
 export default function OrderDetailPage({

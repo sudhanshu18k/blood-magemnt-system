@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
-  ClipboardList,
   FlaskConical,
   Loader2,
   User,
@@ -16,9 +15,11 @@ import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/glass/GlassCard";
 import { PageHeader } from "@/components/glass/PageHeader";
 import { StatusPill } from "@/components/glass/StatusPill";
+import { ResultEntryPanel } from "@/components/modules/orders/ResultEntryPanel";
+import { DraftAndVerificationPanel } from "@/components/modules/reports/DraftAndVerificationPanel";
 import { formatDisplayDate } from "@/lib/utils/date";
 import { formatIndianMobile } from "@/lib/utils/phone";
-import type { SampleStatus, TestOrderDTO } from "@/types/domain";
+import type { ReportDTO, SampleStatus, TestOrderDTO } from "@/types/domain";
 
 const sampleStages: { value: SampleStatus; label: string }[] = [
   { value: "collected", label: "1. Collected" },
@@ -28,8 +29,10 @@ const sampleStages: { value: SampleStatus; label: string }[] = [
 
 export function OrderWorkbenchClient({
   initialOrder,
+  initialReports,
 }: {
   initialOrder: TestOrderDTO;
+  initialReports: ReportDTO[];
 }) {
   const router = useRouter();
   const [order, setOrder] = React.useState(initialOrder);
@@ -228,17 +231,16 @@ export function OrderWorkbenchClient({
             </div>
           </GlassCard>
 
-          <GlassCard variant="subtle" className="space-y-2">
-            <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-              <ClipboardList className="size-4 text-sky-600" />
-              Results, Draft PDF &amp; External Verification (Phase 3)
-            </div>
-            <p className="text-xs leading-relaxed text-slate-600">
-              Manual parameter result entry, Draft PDF generation (marked
-              Pending Verification), external pathologist verification upload, and
-              WhatsApp sharing will attach directly to this order in Phase 3.
-            </p>
-          </GlassCard>
+          <ResultEntryPanel
+            order={order}
+            onOrderUpdated={(updated) => setOrder(updated)}
+          />
+
+          <DraftAndVerificationPanel
+            order={order}
+            reports={initialReports}
+            onReportCreated={() => router.refresh()}
+          />
         </div>
 
         {/* Order Metadata Sidebar */}
@@ -277,6 +279,12 @@ export function OrderWorkbenchClient({
               <dt className="text-slate-500">Order Date</dt>
               <dd className="mt-0.5 text-slate-800">
                 {formatDisplayDate(order.orderDate)}
+              </dd>
+            </div>
+            <div>
+              <dt className="text-slate-500">Delivery Status</dt>
+              <dd className="mt-0.5 capitalize text-slate-800">
+                {order.deliveryStatus.replaceAll("_", " ")}
               </dd>
             </div>
             {order.notes ? (

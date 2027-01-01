@@ -6,8 +6,13 @@ import { ValidationError } from "@/lib/utils/errors";
 
 export const MAX_LOGO_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB
 export const MAX_REPORT_PDF_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
+export const MAX_EVIDENCE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export type AllowedLogoMime = "image/png" | "image/jpeg" | "image/webp";
+export type AllowedEvidenceMime =
+  | "application/pdf"
+  | "image/png"
+  | "image/jpeg";
 
 const logoExtensionByMime: Record<AllowedLogoMime, string> = {
   "image/png": "png",
@@ -94,6 +99,18 @@ export function buildVerifiedReportStoragePath(
   return `clinics/${safeClinicId}/reports/verified/${safeOrderId}/${safeReportId}.pdf`;
 }
 
+export function buildVerificationEvidenceStoragePath(
+  clinicId: string,
+  orderId: string,
+  reportId: string,
+  ext: "pdf" | "png" | "jpg"
+): string {
+  const safeClinicId = assertSafePathSegment(clinicId, "clinicId");
+  const safeOrderId = assertSafePathSegment(orderId, "orderId");
+  const safeReportId = assertSafePathSegment(reportId, "reportId");
+  return `clinics/${safeClinicId}/reports/evidence/${safeOrderId}/${safeReportId}.${ext}`;
+}
+
 export function buildExportZipStoragePath(
   clinicId: string,
   exportId: string
@@ -142,6 +159,112 @@ export async function validateAndUploadClinicLogo(
     mimeType: detectedMime,
     sizeBytes: buffer.byteLength,
   };
+}
+
+export async function uploadPrivatePdfBuffer(params: {
+  clinicId: string;
+  storagePath: string;
+  pdfBuffer: Buffer;
+}): Promise<void> {
+  const bucket = getAdminStorageBucket();
+  await bucket.file(params.storagePath).save(params.pdfBuffer, {
+    resumable: false,
+    contentType: "application/pdf",
+    metadata: {
+      cacheControl: "private, no-store, max-age=0",
+      metadata: {
+        clinicId: params.clinicId,
+      },
+    },
+  });
+}
+
+export async function validateAndUploadFinalVerifiedPdf(params: {
+  clinicId: string;
+  orderId: string;
+  reportId: string;
+  file: File;
+}): Promise<{ storagePath: string; sizeBytes: number }> {
+  const { clinicId, orderId, reportId, file } = params;
+  if (file.size === 0) {
+    throw new ValidationError("Signed final PDF file cannot be empty.");
+  }
+  if (file.size > MAX_REPORT_PDF_SIZE_BYTES) {
+    throw new ValidationError("Signed final PDF must be 15 MB or smaller.");
+  }
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+  if (!isPdfMagicBytes(buffer)) {
+    throw new ValidationError(
+      "Invalid file format. Please upload a valid PDF document (%PDF-)."
+    );
+  }
+
+  const storagePath = buildVerifiedReportStoragePath(
+    clinicId,
+    orderId,
+    reportId
+  );
+  await uploadPrivatePdfBuffer({ clinicId, storagePath, pdfBuffer: buffer });
+
+  return {
+    storagePath,
+    sizeBytes: buffer.byteLength,
+  };
+}
+
+export async function validateAndUploadEvidenceFile(params: {
+  clinicId: string;
+  orderId: string;
+  reportId: string;
+  file: File;
+}): Promise<{ storagePath: string; mimeType: AllowedEvidenceMime }> {
+  const { clinicId, orderId, reportId, file } = params;
+  if (file.size === 0) {
+    throw new ValidationError("Approval evidence file cannot be empty.");
+  }
+  if (file.size > MAX_EVIDENCE_SIZE_BYTES) {
+    throw new ValidationError("Approval evidence file must be 10 MB or smaller.");
+  }
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+  let mimeType: AllowedEvidenceMime | null = null;
+  let ext: "pdf" | "png" | "jpg" = "pdf";
+
+  if (isPdfMagicBytes(buffer)) {
+    mimeType = "application/pdf";
+    ext = "pdf";
+  } else {
+    const imgMime = detectImageMimeFromBytes(buffer);
+    if (imgMime === "image/png" || imgMime === "image/jpeg") {
+      mimeType = imgMime;
+      ext = imgMime === "image/png" ? "png" : "jpg";
+    }
+  }
+
+  if (!mimeType) {
+    throw new ValidationError(
+      "Unsupported evidence format. Upload a PDF, PNG, or JPEG file."
+    );
+  }
+
+  const storagePath = buildVerificationEvidenceStoragePath(
+    clinicId,
+    orderId,
+    reportId,
+    ext
+  );
+  const bucket = getAdminStorageBucket();
+  await bucket.file(storagePath).save(buffer, {
+    resumable: false,
+    contentType: mimeType,
+    metadata: {
+      cacheControl: "private, no-store, max-age=0",
+      metadata: { clinicId },
+    },
+  });
+
+  return { storagePath, mimeType };
 }
 
 export async function downloadPrivateStorageObject(

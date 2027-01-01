@@ -13,10 +13,13 @@ import {
   type CreateTestOrderValues,
   type UpdateSampleStatusValues,
 } from "@/lib/validation/order";
+import type { SaveTestResultsValues } from "@/lib/validation/report";
 import type {
   AppointmentDoc,
   OrderTestItem,
   PatientDoc,
+  ReportDoc,
+  ReportShareTokenDoc,
   TestOrderDTO,
   TestOrderDoc,
   VisitDoc,
@@ -337,4 +340,198 @@ export async function getRecentClinicTestNames(
     }
   }
   return Array.from(seen).slice(0, 30);
+}
+
+/**
+ * Pure state-transition helper for test result entry & automatic re-verification invalidation.
+ * Ensures any correction after draft or verification immediately invalidates prior verification.
+ */
+export function applyTestResultUpdate(params: {
+  existing: TestOrderDoc;
+  input: SaveTestResultsValues;
+  now: Timestamp;
+  generateId?: () => string;
+}): {
+  updatedOrder: TestOrderDoc;
+  invalidatedPriorVerification: boolean;
+} {
+  const { existing, input, now, generateId = () => crypto.randomUUID() } = params;
+
+  const hadReportOrVerification =
+    existing.overallVerificationStatus === "pending_verification" ||
+    existing.overallVerificationStatus === "verified" ||
+    existing.overallVerificationStatus === "reverification_required" ||
+    Boolean(existing.latestDraftReportId) ||
+    Boolean(existing.activeVerifiedReportId);
+
+  let foundTest = false;
+  const updatedTests: OrderTestItem[] = existing.tests.map((test) => {
+    if (test.testItemId === input.testItemId) {
+      foundTest = true;
+      return {
+        ...test,
+        resultStatus: "entered",
+        resultUpdatedAt: now,
+        verificationStatus: hadReportOrVerification
+          ? "reverification_required"
+          : "not_started",
+        parameters: input.parameters.map((p) => ({
+          parameterId: p.parameterId?.trim() || generateId(),
+          parameterName: p.parameterName.trim(),
+          resultValue: p.resultValue.trim(),
+          unit: p.unit.trim(),
+          referenceRange: p.referenceRange.trim(),
+          comment: p.comment.trim() || null,
+        })),
+        testComment: input.testComment.trim() || null,
+      };
+    }
+
+    if (
+      hadReportOrVerification &&
+      (test.verificationStatus === "pending_verification" ||
+        test.verificationStatus === "verified")
+    ) {
+      return {
+        ...test,
+        verificationStatus: "reverification_required",
+      };
+    }
+
+    return test;
+  });
+
+  if (!foundTest) {
+    throw new NotFoundError("Test item was not found in this order.");
+  }
+
+  const overallResultStatus = computeOverallResultStatus(updatedTests);
+  const overallVerificationStatus =
+    computeOverallVerificationStatus(updatedTests);
+
+  const updatedOrder: TestOrderDoc = {
+    ...existing,
+    tests: updatedTests,
+    overallResultStatus,
+    overallVerificationStatus,
+    latestDraftReportId: hadReportOrVerification
+      ? null
+      : existing.latestDraftReportId,
+    activeVerifiedReportId: hadReportOrVerification
+      ? null
+      : existing.activeVerifiedReportId,
+    deliveryStatus: hadReportOrVerification
+      ? "not_ready"
+      : existing.deliveryStatus,
+    resultRevision: (existing.resultRevision ?? 0) + 1,
+    updatedAt: now,
+  };
+
+  return {
+    updatedOrder,
+    invalidatedPriorVerification: hadReportOrVerification,
+  };
+}
+
+export async function saveTestResultsForOrder(params: {
+  clinicId: string;
+  actorUserId: string;
+  orderId: string;
+  input: SaveTestResultsValues;
+}): Promise<{ order: TestOrderDTO; invalidatedPriorVerification: boolean }> {
+  const { clinicId, actorUserId, orderId, input } = params;
+  const db = getAdminDb();
+  const clinicRef = db.collection("clinics").doc(clinicId);
+  const orderRef = clinicRef.collection("testOrders").doc(orderId);
+
+  const result = await db.runTransaction(async (tx) => {
+    const orderSnap = await tx.get(orderRef);
+    if (!orderSnap.exists) {
+      throw new NotFoundError("Test order not found.");
+    }
+    const existing = orderSnap.data() as TestOrderDoc;
+
+    const [reportsSnap, shareTokensSnap] = await Promise.all([
+      tx.get(clinicRef.collection("reports").where("orderId", "==", orderId)),
+      tx.get(db.collection("reportShareTokens").where("orderId", "==", orderId)),
+    ]);
+
+    const now = Timestamp.now();
+    const { updatedOrder, invalidatedPriorVerification } = applyTestResultUpdate({
+      existing,
+      input,
+      now,
+    });
+
+    tx.update(orderRef, {
+      tests: updatedOrder.tests,
+      overallResultStatus: updatedOrder.overallResultStatus,
+      overallVerificationStatus: updatedOrder.overallVerificationStatus,
+      latestDraftReportId: updatedOrder.latestDraftReportId,
+      activeVerifiedReportId: updatedOrder.activeVerifiedReportId,
+      deliveryStatus: updatedOrder.deliveryStatus,
+      resultRevision: updatedOrder.resultRevision,
+      updatedAt: now,
+    });
+
+    let supersededCount = 0;
+    let revokedSharesCount = 0;
+
+    if (invalidatedPriorVerification) {
+      for (const repDoc of reportsSnap.docs) {
+        const rep = repDoc.data() as ReportDoc;
+        if (rep.status !== "superseded") {
+          tx.update(repDoc.ref, {
+            status: "superseded",
+            supersededAt: now,
+            supersededReason:
+              "Test results edited; renewed professional verification required.",
+            updatedAt: now,
+          });
+          supersededCount += 1;
+        }
+      }
+
+      for (const tokenDoc of shareTokensSnap.docs) {
+        const token = tokenDoc.data() as ReportShareTokenDoc;
+        if (token.clinicId === clinicId && !token.revokedAt) {
+          tx.update(tokenDoc.ref, {
+            revokedAt: now,
+            revokeReason: "Test results updated; shared report superseded.",
+          });
+          revokedSharesCount += 1;
+        }
+      }
+    }
+
+    const auditRef = clinicRef.collection("auditLogs").doc();
+    tx.set(auditRef, {
+      id: auditRef.id,
+      actorUserId,
+      entityType: "order",
+      entityId: orderId,
+      action: invalidatedPriorVerification
+        ? "order.results_edited_reverification_required"
+        : "order.results_entered",
+      metadata: {
+        orderNumber: existing.orderNumber,
+        testItemId: input.testItemId,
+        parameterCount: input.parameters.length,
+        resultRevision: updatedOrder.resultRevision,
+        supersededReports: supersededCount,
+        revokedShareLinks: revokedSharesCount,
+      },
+      createdAt: now,
+    });
+
+    return {
+      order: updatedOrder,
+      invalidatedPriorVerification,
+    };
+  });
+
+  return {
+    order: toTestOrderDTOFromDoc(result.order),
+    invalidatedPriorVerification: result.invalidatedPriorVerification,
+  };
 }
