@@ -36,6 +36,136 @@ export function toClinicSettingsDTO(clinic: ClinicDoc): ClinicSettingsDTO {
   };
 }
 
+export function buildDefaultClinicName(fullName: string | null | undefined): string {
+  const cleaned = fullName?.trim() ?? "";
+  if (
+    !cleaned ||
+    cleaned.toLowerCase() === "clinic owner" ||
+    cleaned.includes("@")
+  ) {
+    return "My Diagnostic Clinic";
+  }
+  const candidate = `${cleaned}'s Clinic`;
+  return candidate.length <= 120 ? candidate : candidate.slice(0, 120);
+}
+
+/**
+ * Idempotently provisions an isolated clinic workspace for a newly authenticated Clerk user.
+ * Safe under concurrent requests via Firestore transaction.
+ */
+export async function ensureClinicForAuthenticatedUser(params: {
+  userId: string;
+  email: string;
+  fullName: string;
+}): Promise<string> {
+  const { userId, email, fullName } = params;
+  const db = getAdminDb();
+
+  const existingSnap = await db.collection("userAccounts").doc(userId).get();
+  if (existingSnap.exists) {
+    const existing = existingSnap.data() as { activeClinicId?: string | null };
+    if (existing.activeClinicId) {
+      return existing.activeClinicId;
+    }
+  }
+
+  const initialStatus: ClinicStatus = shouldAutoActivateClinics()
+    ? "active"
+    : "pending";
+  const defaultName = buildDefaultClinicName(fullName);
+
+  return db.runTransaction(async (tx) => {
+    const userAccountRef = db.collection("userAccounts").doc(userId);
+    const userAccountSnap = await tx.get(userAccountRef);
+
+    if (userAccountSnap.exists) {
+      const existingData = userAccountSnap.data() as {
+        activeClinicId?: string | null;
+      };
+      if (existingData.activeClinicId) {
+        return existingData.activeClinicId;
+      }
+    }
+
+    const clinicRef = db.collection("clinics").doc();
+    const clinicId = clinicRef.id;
+    const now = Timestamp.now();
+
+    const clinicDoc: ClinicDoc = {
+      id: clinicId,
+      name: defaultName,
+      address: "",
+      contactNumber: "",
+      logoStoragePath: null,
+      logoMimeType: null,
+      logoUpdatedAt: null,
+      ownerClerkUserId: userId,
+      status: initialStatus,
+      statusReason:
+        initialStatus === "pending"
+          ? "Awaiting platform administrator activation"
+          : null,
+      statusUpdatedAt: now,
+      statusUpdatedBy: initialStatus === "active" ? "system" : null,
+      subscriptionStatus: "not_configured",
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    tx.set(clinicRef, clinicDoc);
+
+    tx.set(clinicRef.collection("members").doc(userId), {
+      clerkUserId: userId,
+      clinicId,
+      role: "owner",
+      status: "active",
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    tx.set(
+      userAccountRef,
+      {
+        clerkUserId: userId,
+        email,
+        fullName,
+        activeClinicId: clinicId,
+        clinicIds: FieldValue.arrayUnion(clinicId),
+        createdAt: userAccountSnap.exists
+          ? (userAccountSnap.data()?.createdAt ?? now)
+          : now,
+        updatedAt: now,
+      },
+      { merge: true }
+    );
+
+    for (const counterName of ["patients", "orders", "invoices", "receipts"]) {
+      tx.set(clinicRef.collection("counters").doc(counterName), {
+        name: counterName,
+        seq: 0,
+        updatedAt: now,
+      });
+    }
+
+    const platformAuditRef = db.collection("platformAuditLogs").doc();
+    tx.set(platformAuditRef, {
+      id: platformAuditRef.id,
+      actorUserId: userId,
+      actorType: "clinic_owner",
+      clinicId,
+      action: "clinic.registered",
+      details: {
+        clinicName: defaultName,
+        initialStatus,
+        autoProvisioned: true,
+      },
+      createdAt: now,
+    });
+
+    return clinicId;
+  });
+}
+
 export async function onboardClinicForOwner(params: {
   userId: string;
   email: string;

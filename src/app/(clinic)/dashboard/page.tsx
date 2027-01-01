@@ -49,9 +49,12 @@ async function DashboardFoundationContent() {
             <p className="text-sm font-semibold text-slate-900">
               Clinic Profile
             </p>
-            <p className="mt-1 text-xs text-slate-600">{ctx.clinic.address}</p>
+            <p className="mt-1 text-xs text-slate-600">
+              {ctx.clinic.address || "Address not set yet — update in Settings"}
+            </p>
             <p className="mt-1 font-mono text-xs text-slate-500">
-              Contact: {ctx.clinic.contactNumber}
+              Contact:{" "}
+              {ctx.clinic.contactNumber || "Not set yet"}
             </p>
           </div>
         </GlassCard>

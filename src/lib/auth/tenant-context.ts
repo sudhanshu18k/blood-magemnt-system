@@ -4,10 +4,12 @@ import { connection } from "next/server";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { isClerkServerConfigured } from "@/lib/env";
 import { getAdminDb } from "@/lib/firebase/admin";
+import { ensureClinicForAuthenticatedUser } from "@/lib/services/clinic-service";
 import {
   ClinicStatusError,
   ConfigurationError,
   ForbiddenError,
+  isFirebaseProvisioningError,
   OnboardingRequiredError,
   UnauthorizedError,
 } from "@/lib/utils/errors";
@@ -126,10 +128,34 @@ export async function requireClinicContext(
   }
 
   const db = getAdminDb();
-  const userAccountSnap = await db.collection("userAccounts").doc(userId).get();
-  const userAccount = userAccountSnap.exists
+  let userAccountSnap = await db.collection("userAccounts").doc(userId).get();
+  let userAccount = userAccountSnap.exists
     ? (userAccountSnap.data() as UserAccountDoc)
     : null;
+
+  if (!userAccount?.activeClinicId) {
+    const user = await currentUser();
+    const primaryEmail =
+      user?.primaryEmailAddress?.emailAddress ??
+      user?.emailAddresses[0]?.emailAddress ??
+      "";
+    const fullName =
+      [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() ||
+      user?.username ||
+      primaryEmail ||
+      "Clinic Owner";
+
+    await ensureClinicForAuthenticatedUser({
+      userId,
+      email: primaryEmail,
+      fullName,
+    });
+
+    userAccountSnap = await db.collection("userAccounts").doc(userId).get();
+    userAccount = userAccountSnap.exists
+      ? (userAccountSnap.data() as UserAccountDoc)
+      : null;
+  }
 
   if (!userAccount?.activeClinicId) {
     throw new OnboardingRequiredError();
@@ -157,6 +183,7 @@ export async function requireClinicContext(
 
 export async function resolveClinicAccessForUi(): Promise<
   | { state: "unauthenticated" }
+  | { state: "firebase_unavailable"; projectId: string; message: string }
   | { state: "needs_onboarding"; userId: string }
   | { state: "inactive_clinic"; clinic: ClinicDoc; status: ClinicStatus }
   | { state: "ready"; context: AuthenticatedClinicContext }
@@ -183,6 +210,18 @@ export async function resolveClinicAccessForUi(): Promise<
   } catch (err) {
     if (err instanceof OnboardingRequiredError) {
       return { state: "needs_onboarding", userId };
+    }
+    if (err instanceof ConfigurationError || isFirebaseProvisioningError(err)) {
+      const projectId =
+        process.env.FIREBASE_PROJECT_ID?.trim() || "your-project";
+      return {
+        state: "firebase_unavailable",
+        projectId,
+        message:
+          err instanceof Error
+            ? err.message
+            : "Firebase Firestore or Storage is not enabled yet.",
+      };
     }
     throw err;
   }

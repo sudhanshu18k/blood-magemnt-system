@@ -21,9 +21,13 @@ export async function GET() {
 export async function PATCH(request: NextRequest) {
   try {
     const ctx = await requireClinicContext();
-    const body = await request.json();
+    const body = (await request.json()) as Record<string, unknown>;
 
-    const parsed = clinicProfileInputSchema.safeParse(body);
+    const parsed = clinicProfileInputSchema.safeParse({
+      name: body?.name,
+      address: body?.address ?? "",
+      contactNumber: body?.contactNumber ?? "",
+    });
     if (!parsed.success) {
       throw new ValidationError(
         parsed.error.issues[0]?.message ?? "Invalid clinic settings.",

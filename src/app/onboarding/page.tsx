@@ -1,32 +1,17 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
+import { Activity } from "lucide-react";
 import { SafeUserButton } from "@/components/auth/SafeUserButton";
-import { Activity, AlertTriangle } from "lucide-react";
 import { GlassCard } from "@/components/glass/GlassCard";
-import { OnboardingForm } from "@/components/modules/onboarding/OnboardingForm";
+import { FirebaseSetupCard } from "@/components/modules/setup/FirebaseSetupCard";
 import { resolveClinicAccessForUi } from "@/lib/auth/tenant-context";
-import { isFirebaseConfigured } from "@/lib/env";
+import { getMissingFirebaseEnvVars, isFirebaseConfigured } from "@/lib/env";
 
-async function OnboardingGate() {
+async function AutoProvisionRedirect() {
   await connection();
   if (!isFirebaseConfigured()) {
-    return (
-      <GlassCard className="w-full max-w-xl space-y-3">
-        <div className="flex items-center gap-2.5 text-amber-700">
-          <AlertTriangle className="size-5 shrink-0" />
-          <h2 className="text-base font-semibold">
-            Firebase Admin Configuration Required
-          </h2>
-        </div>
-        <p className="text-sm text-slate-600">
-          Please configure <code>FIREBASE_PROJECT_ID</code>,{" "}
-          <code>FIREBASE_CLIENT_EMAIL</code>, <code>FIREBASE_PRIVATE_KEY</code>,
-          and <code>FIREBASE_STORAGE_BUCKET</code> in your environment before
-          creating clinics.
-        </p>
-      </GlassCard>
-    );
+    return <FirebaseSetupCard missingKeys={getMissingFirebaseEnvVars()} />;
   }
 
   const access = await resolveClinicAccessForUi();
@@ -34,14 +19,19 @@ async function OnboardingGate() {
   if (access.state === "unauthenticated") {
     redirect("/sign-in");
   }
-  if (access.state === "ready") {
-    redirect("/dashboard");
+  if (access.state === "firebase_unavailable") {
+    return (
+      <FirebaseSetupCard
+        projectId={access.projectId}
+        reason={access.message}
+      />
+    );
   }
   if (access.state === "inactive_clinic") {
     redirect("/clinic-status");
   }
 
-  return <OnboardingForm />;
+  redirect("/dashboard");
 }
 
 export default function OnboardingPage() {
@@ -54,7 +44,9 @@ export default function OnboardingPage() {
           </div>
           <div>
             <span className="text-lg font-bold text-slate-900">LabSync</span>
-            <p className="text-xs font-medium text-sky-700">Clinic Setup</p>
+            <p className="text-xs font-medium text-sky-700">
+              Setting up workspace
+            </p>
           </div>
         </div>
         <SafeUserButton />
@@ -63,10 +55,14 @@ export default function OnboardingPage() {
       <main className="mx-auto flex w-full max-w-4xl flex-1 items-center justify-center py-8">
         <Suspense
           fallback={
-            <GlassCard className="h-[32rem] w-full max-w-xl animate-pulse" />
+            <GlassCard className="flex h-40 w-full max-w-md items-center justify-center">
+              <p className="text-sm text-slate-600">
+                Preparing your clinic workspace...
+              </p>
+            </GlassCard>
           }
         >
-          <OnboardingGate />
+          <AutoProvisionRedirect />
         </Suspense>
       </main>
     </div>

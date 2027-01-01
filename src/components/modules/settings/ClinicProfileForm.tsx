@@ -36,8 +36,8 @@ export function ClinicProfileForm({
     resolver: zodResolver(clinicProfileInputSchema),
     defaultValues: {
       name: initialClinic.name,
-      address: initialClinic.address,
-      contactNumber: initialClinic.contactNumber,
+      address: initialClinic.address ?? "",
+      contactNumber: initialClinic.contactNumber ?? "",
     },
   });
 
@@ -149,10 +149,11 @@ export function ClinicProfileForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="settings-contact">Contact Number</Label>
+            <Label htmlFor="settings-contact">Contact Number (Optional)</Label>
             <Input
               id="settings-contact"
               type="tel"
+              placeholder="e.g., 9876543210"
               className="h-11 rounded-xl border-white/80 bg-white/80"
               {...register("contactNumber")}
             />
@@ -164,10 +165,11 @@ export function ClinicProfileForm({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="settings-address">Clinic Address</Label>
+            <Label htmlFor="settings-address">Clinic Address (Optional)</Label>
             <Textarea
               id="settings-address"
               rows={3}
+              placeholder="Add your clinic address for report headers and invoices"
               className="rounded-xl border-white/80 bg-white/80"
               {...register("address")}
             />

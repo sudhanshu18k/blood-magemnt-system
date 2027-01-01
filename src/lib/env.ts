@@ -56,6 +56,26 @@ export function isFirebaseConfigured(): boolean {
   return getFirebaseEnvConfig() !== null;
 }
 
+export function getMissingFirebaseEnvVars(): string[] {
+  if (getFirebaseEnvConfig() !== null) {
+    return [];
+  }
+  const missing: string[] = [];
+  if (!process.env.FIREBASE_PROJECT_ID?.trim()) {
+    missing.push("FIREBASE_PROJECT_ID");
+  }
+  if (!process.env.FIREBASE_CLIENT_EMAIL?.trim()) {
+    missing.push("FIREBASE_CLIENT_EMAIL");
+  }
+  if (!process.env.FIREBASE_PRIVATE_KEY?.trim()) {
+    missing.push("FIREBASE_PRIVATE_KEY");
+  }
+  if (!process.env.FIREBASE_STORAGE_BUCKET?.trim()) {
+    missing.push("FIREBASE_STORAGE_BUCKET");
+  }
+  return missing;
+}
+
 export function isClerkServerConfigured(): boolean {
   return Boolean(
     process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.trim() &&

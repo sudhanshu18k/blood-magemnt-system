@@ -1,14 +1,25 @@
 import { z } from "zod";
 import { normalizeIndianMobile } from "@/lib/utils/phone";
 
-const phoneSchema = z
+const optionalPhoneSchema = z
   .string()
   .trim()
-  .min(10, "Enter a valid 10-digit Indian contact number.")
   .max(20, "Contact number is too long.")
   .refine(
-    (val) => normalizeIndianMobile(val) !== null || /^[0-9+\-\s]{7,20}$/.test(val),
+    (val) =>
+      val.length === 0 ||
+      normalizeIndianMobile(val) !== null ||
+      /^[0-9+\-\s]{7,20}$/.test(val),
     "Enter a valid clinic phone or mobile number."
+  );
+
+const optionalAddressSchema = z
+  .string()
+  .trim()
+  .max(350, "Clinic address must be 350 characters or fewer.")
+  .refine(
+    (val) => val.length === 0 || val.length >= 5,
+    "Clinic address must be at least 5 characters when provided."
   );
 
 export const clinicProfileInputSchema = z.object({
@@ -17,12 +28,8 @@ export const clinicProfileInputSchema = z.object({
     .trim()
     .min(2, "Clinic name must be at least 2 characters.")
     .max(120, "Clinic name must be 120 characters or fewer."),
-  address: z
-    .string()
-    .trim()
-    .min(5, "Clinic address must be at least 5 characters.")
-    .max(350, "Clinic address must be 350 characters or fewer."),
-  contactNumber: phoneSchema,
+  address: optionalAddressSchema,
+  contactNumber: optionalPhoneSchema,
 });
 
 export type ClinicProfileInput = z.infer<typeof clinicProfileInputSchema>;

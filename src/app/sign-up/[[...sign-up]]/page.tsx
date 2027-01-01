@@ -26,7 +26,7 @@ async function SignUpContent() {
     );
   }
 
-  return <SignUp fallbackRedirectUrl="/onboarding" />;
+  return <SignUp fallbackRedirectUrl="/dashboard" />;
 }
 
 export default function SignUpPage() {

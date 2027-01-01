@@ -5,7 +5,22 @@ import {
 } from "../clinic";
 
 describe("clinicProfileInputSchema", () => {
-  it("accepts valid Indian clinic details", () => {
+  it("accepts clinic name alone with optional blank address and contact", () => {
+    const res = clinicProfileInputSchema.safeParse({
+      name: "Arogya Blood Diagnostics",
+      address: "",
+      contactNumber: "",
+    });
+
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.name).toBe("Arogya Blood Diagnostics");
+      expect(res.data.address).toBe("");
+      expect(res.data.contactNumber).toBe("");
+    }
+  });
+
+  it("accepts complete valid Indian clinic details", () => {
     const res = clinicProfileInputSchema.safeParse({
       name: "Arogya Blood Diagnostics",
       address: "12 MG Road, Shivaji Nagar, Pune 411005",
@@ -13,12 +28,9 @@ describe("clinicProfileInputSchema", () => {
     });
 
     expect(res.success).toBe(true);
-    if (res.success) {
-      expect(res.data.name).toBe("Arogya Blood Diagnostics");
-    }
   });
 
-  it("rejects short clinic name or invalid contact number", () => {
+  it("rejects short clinic name or invalid non-empty contact number/address", () => {
     const res = clinicProfileInputSchema.safeParse({
       name: "A",
       address: "123",

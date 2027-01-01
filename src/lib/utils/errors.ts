@@ -81,6 +81,40 @@ export class ConfigurationError extends AppError {
   }
 }
 
+export function isFirebaseProvisioningError(error: unknown): boolean {
+  if (!error || typeof error !== "object") {
+    return false;
+  }
+  const maybeErr = error as { code?: unknown; message?: unknown };
+  const code = maybeErr.code;
+  const message =
+    typeof maybeErr.message === "string" ? maybeErr.message : "";
+
+  if (
+    code === 7 ||
+    code === 5 ||
+    code === "PERMISSION_DENIED" ||
+    code === "NOT_FOUND"
+  ) {
+    if (
+      message.includes("Cloud Firestore API") ||
+      message.includes("firestore.googleapis.com") ||
+      message.includes("NOT_FOUND") ||
+      message.includes("database") ||
+      message.includes("bucket") ||
+      message.includes("PERMISSION_DENIED")
+    ) {
+      return true;
+    }
+  }
+
+  return (
+    message.includes("Cloud Firestore API has not been used") ||
+    message.includes("The database (default) does not exist") ||
+    message.includes("The specified bucket does not exist")
+  );
+}
+
 export function handleApiError(error: unknown, contextRoute?: string) {
   if (error instanceof AppError) {
     return NextResponse.json(
@@ -92,6 +126,19 @@ export function handleApiError(error: unknown, contextRoute?: string) {
         },
       },
       { status: error.statusCode }
+    );
+  }
+
+  if (isFirebaseProvisioningError(error)) {
+    const projectId = process.env.FIREBASE_PROJECT_ID?.trim() || "your-project";
+    return NextResponse.json(
+      {
+        error: {
+          code: "FIREBASE_NOT_INITIALIZED",
+          message: `Cloud Firestore or Firebase Storage is not enabled yet in Firebase project "${projectId}". Enable Firestore Database and Storage in the Firebase Console, then retry.`,
+        },
+      },
+      { status: 503 }
     );
   }
 

@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { ClinicShell } from "@/components/layout/ClinicShell";
 import { GlassCard } from "@/components/glass/GlassCard";
+import { FirebaseSetupCard } from "@/components/modules/setup/FirebaseSetupCard";
 import { resolveClinicAccessForUi } from "@/lib/auth/tenant-context";
-import { isFirebaseConfigured } from "@/lib/env";
+import { getMissingFirebaseEnvVars, isFirebaseConfigured } from "@/lib/env";
 
 function ClinicShellSkeleton() {
   return (
@@ -22,16 +23,8 @@ async function AuthenticatedClinicShell({
   await connection();
   if (!isFirebaseConfigured()) {
     return (
-      <div className="mx-auto max-w-2xl p-8">
-        <GlassCard className="space-y-2">
-          <h1 className="text-lg font-semibold text-slate-900">
-            Firebase Configuration Required
-          </h1>
-          <p className="text-sm text-slate-600">
-            Configure your Firebase Admin SDK environment variables in{" "}
-            <code>.env.local</code> to load your clinic workspace.
-          </p>
-        </GlassCard>
+      <div className="mx-auto flex min-h-screen max-w-2xl items-center justify-center p-6">
+        <FirebaseSetupCard missingKeys={getMissingFirebaseEnvVars()} />
       </div>
     );
   }
@@ -40,6 +33,16 @@ async function AuthenticatedClinicShell({
 
   if (access.state === "unauthenticated") {
     redirect("/sign-in");
+  }
+  if (access.state === "firebase_unavailable") {
+    return (
+      <div className="mx-auto flex min-h-screen max-w-2xl items-center justify-center p-6">
+        <FirebaseSetupCard
+          projectId={access.projectId}
+          reason={access.message}
+        />
+      </div>
+    );
   }
   if (access.state === "needs_onboarding") {
     redirect("/onboarding");

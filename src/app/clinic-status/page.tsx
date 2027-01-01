@@ -4,6 +4,7 @@ import { SafeUserButton } from "@/components/auth/SafeUserButton";
 import { Activity, ShieldAlert } from "lucide-react";
 import { GlassCard } from "@/components/glass/GlassCard";
 import { StatusPill } from "@/components/glass/StatusPill";
+import { FirebaseSetupCard } from "@/components/modules/setup/FirebaseSetupCard";
 import { SupportRequestForm } from "@/components/modules/settings/SupportRequestForm";
 import { resolveClinicAccessForUi } from "@/lib/auth/tenant-context";
 
@@ -12,6 +13,14 @@ async function ClinicStatusContent() {
 
   if (access.state === "unauthenticated") {
     redirect("/sign-in");
+  }
+  if (access.state === "firebase_unavailable") {
+    return (
+      <FirebaseSetupCard
+        projectId={access.projectId}
+        reason={access.message}
+      />
+    );
   }
   if (access.state === "needs_onboarding") {
     redirect("/onboarding");

@@ -16,15 +16,20 @@ export async function POST(request: NextRequest) {
       const formData = await request.formData();
       rawPayload = {
         name: formData.get("name"),
-        address: formData.get("address"),
-        contactNumber: formData.get("contactNumber"),
+        address: formData.get("address") ?? "",
+        contactNumber: formData.get("contactNumber") ?? "",
       };
       const maybeFile = formData.get("logo");
       if (maybeFile instanceof File && maybeFile.size > 0) {
         logoFile = maybeFile;
       }
     } else {
-      rawPayload = await request.json();
+      const body = (await request.json()) as Record<string, unknown>;
+      rawPayload = {
+        name: body?.name,
+        address: body?.address ?? "",
+        contactNumber: body?.contactNumber ?? "",
+      };
     }
 
     const parsed = clinicProfileInputSchema.safeParse(rawPayload);

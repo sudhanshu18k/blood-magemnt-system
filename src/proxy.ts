@@ -13,6 +13,13 @@ const isPublicRoute = createRouteMatcher([
 const isApiRoute = createRouteMatcher(["/api/(.*)"]);
 
 const clerkHandler = clerkMiddleware(async (auth, req: NextRequest) => {
+  if (req.nextUrl.pathname === "/") {
+    const { userId } = await auth();
+    return NextResponse.redirect(
+      new URL(userId ? "/dashboard" : "/sign-in", req.url)
+    );
+  }
+
   if (isPublicRoute(req)) {
     return NextResponse.next();
   }
