@@ -75,10 +75,10 @@ export function OrderWorkbenchClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+      <div className="flex items-center gap-2 text-xs font-medium text-[#6B7280]">
         <Link
           href="/orders"
-          className="inline-flex items-center gap-1 text-sky-700 hover:underline"
+          className="inline-flex items-center gap-1 text-[#6B0F2D] hover:underline"
         >
           <ArrowLeft className="size-3.5" />
           Back to Test Orders
@@ -96,16 +96,16 @@ export function OrderWorkbenchClient({
             <Button
               asChild
               variant="outline"
-              className="h-10 rounded-xl border-white/85 bg-white/80"
+              className="h-10 rounded-xl border-white/85 bg-white/80 text-[#1F1F1F]"
             >
               <Link href={`/patients/${order.patientId}`}>
-                <User className="size-4 text-sky-700" />
+                <User className="size-4 text-[#D6336C]" />
                 Patient Profile
               </Link>
             </Button>
             <Button
               asChild
-              className="aqua-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
+              className="brand-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
             >
               <Link
                 href={`/billing?patientId=${order.patientId}&orderId=${order.id}&new=1`}
@@ -121,20 +121,20 @@ export function OrderWorkbenchClient({
       {/* Order Status Overview */}
       <div className="grid gap-4 sm:grid-cols-3">
         <GlassCard variant="subtle" padding="sm" className="space-y-1.5">
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-xs font-medium text-[#6B7280]">
             Overall Sample Status
           </p>
           <StatusPill status={order.overallSampleStatus} />
         </GlassCard>
         <GlassCard variant="subtle" padding="sm" className="space-y-1.5">
-          <p className="text-xs font-medium text-slate-500">Result Status</p>
+          <p className="text-xs font-medium text-[#6B7280]">Result Status</p>
           <StatusPill
             status={order.overallResultStatus}
-            tone={order.overallResultStatus === "entered" ? "emerald" : "sky"}
+            tone={order.overallResultStatus === "entered" ? "emerald" : "lavender"}
           />
         </GlassCard>
         <GlassCard variant="subtle" padding="sm" className="space-y-1.5">
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-xs font-medium text-[#6B7280]">
             Verification Status
           </p>
           <StatusPill status={order.overallVerificationStatus} />
@@ -147,13 +147,13 @@ export function OrderWorkbenchClient({
           <GlassCard className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/75 pb-3">
               <div className="flex items-center gap-2.5">
-                <FlaskConical className="size-5 text-sky-600" />
+                <FlaskConical className="size-5 text-[#D6336C]" />
                 <div>
-                  <h2 className="text-base font-semibold text-slate-900">
+                  <h2 className="text-base font-semibold text-[#1F1F1F]">
                     Sample Tracking ({order.tests.length} Test
                     {order.tests.length > 1 ? "s" : ""})
                   </h2>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[#6B7280]">
                     Update each test independently through Collected → Processing
                     → Completed.
                   </p>
@@ -162,7 +162,7 @@ export function OrderWorkbenchClient({
 
               {order.tests.length > 1 ? (
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[11px] font-medium text-slate-500">
+                  <span className="text-[11px] font-medium text-[#6B7280]">
                     Mark all:
                   </span>
                   {sampleStages.map((stage) => (
@@ -198,10 +198,10 @@ export function OrderWorkbenchClient({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-sm font-semibold text-slate-900">
+                        <p className="text-sm font-semibold text-[#1F1F1F]">
                           {test.testName}
                         </p>
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-[#6B7280]">
                           Result: {test.resultStatus} · Verification:{" "}
                           {test.verificationStatus.replaceAll("_", " ")}
                         </p>
@@ -225,8 +225,8 @@ export function OrderWorkbenchClient({
                             }
                             className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                               isActive
-                                ? "aqua-gradient-btn border-transparent text-white"
-                                : "border-slate-200/80 bg-white/80 text-slate-700 hover:bg-sky-50"
+                                ? "brand-gradient-btn border-transparent text-white"
+                                : "border-[#6B7280]/20 bg-white/80 text-[#1F1F1F] hover:bg-[#F8D7DD]/40"
                             }`}
                           >
                             {isBusy ? (
@@ -259,52 +259,52 @@ export function OrderWorkbenchClient({
 
         {/* Order Metadata Sidebar */}
         <GlassCard className="h-fit space-y-4">
-          <h3 className="text-sm font-semibold text-slate-900">
+          <h3 className="text-sm font-semibold text-[#1F1F1F]">
             Order Summary
           </h3>
           <dl className="space-y-3 text-xs">
             <div>
-              <dt className="text-slate-500">Patient</dt>
-              <dd className="mt-0.5 font-semibold text-slate-900">
+              <dt className="text-[#6B7280]">Patient</dt>
+              <dd className="mt-0.5 font-semibold text-[#1F1F1F]">
                 <Link
                   href={`/patients/${order.patientId}`}
-                  className="text-sky-700 hover:underline"
+                  className="text-[#6B0F2D] hover:underline"
                 >
                   {order.patientNameSnapshot}
                 </Link>{" "}
-                <span className="font-mono text-slate-500">
+                <span className="font-mono text-[#6B7280]">
                   ({order.patientCodeSnapshot})
                 </span>
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Mobile</dt>
-              <dd className="mt-0.5 font-mono text-slate-800">
+              <dt className="text-[#6B7280]">Mobile</dt>
+              <dd className="mt-0.5 font-mono text-[#1F1F1F]">
                 {formatIndianMobile(order.patientMobileSnapshot)}
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Referring Doctor</dt>
-              <dd className="mt-0.5 text-slate-800">
+              <dt className="text-[#6B7280]">Referring Doctor</dt>
+              <dd className="mt-0.5 text-[#1F1F1F]">
                 {order.referringDoctor || "—"}
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Order Date</dt>
-              <dd className="mt-0.5 text-slate-800">
+              <dt className="text-[#6B7280]">Order Date</dt>
+              <dd className="mt-0.5 text-[#1F1F1F]">
                 {formatDisplayDate(order.orderDate)}
               </dd>
             </div>
             <div>
-              <dt className="text-slate-500">Delivery Status</dt>
-              <dd className="mt-0.5 capitalize text-slate-800">
+              <dt className="text-[#6B7280]">Delivery Status</dt>
+              <dd className="mt-0.5 capitalize text-[#1F1F1F]">
                 {order.deliveryStatus.replaceAll("_", " ")}
               </dd>
             </div>
             {order.notes ? (
               <div>
-                <dt className="text-slate-500">Notes</dt>
-                <dd className="mt-0.5 text-slate-700">{order.notes}</dd>
+                <dt className="text-[#6B7280]">Notes</dt>
+                <dd className="mt-0.5 text-[#1F1F1F]">{order.notes}</dd>
               </div>
             ) : null}
           </dl>

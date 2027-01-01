@@ -61,7 +61,7 @@ export function ReportsDirectoryClient({
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={`/orders/${rep.orderId}`}
-              className="font-mono text-sm font-bold text-sky-800 hover:underline"
+              className="font-mono text-sm font-bold text-[#6B0F2D] hover:underline"
             >
               {rep.orderNumberSnapshot}
             </Link>
@@ -71,19 +71,19 @@ export function ReportsDirectoryClient({
               tone={isVerified ? "emerald" : "amber"}
             />
           </div>
-          <p className="text-sm font-medium text-slate-900">
+          <p className="text-sm font-medium text-[#1F1F1F]">
             <Link
               href={`/patients/${rep.patientId}`}
-              className="hover:text-sky-700"
+              className="hover:text-[#6B0F2D]"
             >
               {rep.patientNameSnapshot}
             </Link>{" "}
-            <span className="font-mono text-xs text-slate-500">
+            <span className="font-mono text-xs text-[#6B7280]">
               · {rep.fileName}
             </span>
           </p>
           {rep.verification ? (
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-[#6B7280]">
               Authorized by {rep.verification.reviewerName} (
               {rep.verification.reviewerQualification}) on{" "}
               {rep.verification.verifiedDate}
@@ -122,7 +122,7 @@ export function ReportsDirectoryClient({
             <Button
               asChild
               size="xs"
-              className="aqua-gradient-btn rounded-lg border-0 text-white"
+              className="brand-gradient-btn rounded-lg border-0 text-white"
             >
               <Link href={`/orders/${rep.orderId}`}>Upload Verification</Link>
             </Button>
@@ -141,7 +141,7 @@ export function ReportsDirectoryClient({
       />
 
       <GlassCard padding="sm" className="flex items-center gap-3">
-        <Search className="ml-2 size-4 shrink-0 text-slate-400" />
+        <Search className="ml-2 size-4 shrink-0 text-[#6B7280]" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}

@@ -55,15 +55,15 @@ export function PatientSearchSelect({
 
   if (selectedPatient) {
     return (
-      <div className="flex items-center justify-between gap-3 rounded-xl border border-sky-200 bg-sky-50/85 px-3.5 py-2.5">
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-[#F8D7DD] bg-[#F8D7DD]/45 px-3.5 py-2.5">
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold text-slate-900">
+          <p className="truncate text-sm font-semibold text-[#1F1F1F]">
             {selectedPatient.fullName}{" "}
-            <span className="font-mono text-xs font-normal text-sky-700">
+            <span className="font-mono text-xs font-normal text-[#6B0F2D]">
               ({selectedPatient.patientCode})
             </span>
           </p>
-          <p className="font-mono text-xs text-slate-600">
+          <p className="font-mono text-xs text-[#6B7280]">
             {selectedPatient.hasMobile
               ? formatIndianMobile(selectedPatient.mobileNormalized)
               : "No mobile number"}
@@ -91,7 +91,7 @@ export function PatientSearchSelect({
     <div className="space-y-2">
       <div className="flex gap-2">
         <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-3 left-3 size-4 text-slate-400" />
+          <Search className="pointer-events-none absolute top-3 left-3 size-4 text-[#6B7280]" />
           <Input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -103,20 +103,20 @@ export function PatientSearchSelect({
           type="button"
           variant="outline"
           onClick={() => setQuickAddOpen(true)}
-          className="h-10 shrink-0 rounded-xl border-sky-200 bg-white/85 text-sky-800"
+          className="h-10 shrink-0 rounded-xl border-[#D6336C]/25 bg-white/85 text-[#6B0F2D] hover:bg-[#F8D7DD]/40"
         >
           <UserPlus className="size-4" />
           New Patient
         </Button>
       </div>
 
-      <div className="max-h-48 overflow-y-auto rounded-xl border border-slate-200/80 bg-white/80 p-1">
+      <div className="max-h-48 overflow-y-auto rounded-xl border border-[#6B7280]/20 bg-white/80 p-1">
         {loading ? (
-          <p className="px-3 py-2.5 text-xs text-slate-500">
+          <p className="px-3 py-2.5 text-xs text-[#6B7280]">
             Loading patients...
           </p>
         ) : results.length === 0 ? (
-          <p className="px-3 py-2.5 text-xs text-slate-500">
+          <p className="px-3 py-2.5 text-xs text-[#6B7280]">
             No matching patients. Click &ldquo;New Patient&rdquo; to register.
           </p>
         ) : (
@@ -125,16 +125,16 @@ export function PatientSearchSelect({
               key={patient.id}
               type="button"
               onClick={() => onSelect(patient)}
-              className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition hover:bg-sky-50"
+              className="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs transition hover:bg-[#F8D7DD]/40"
             >
               <div>
-                <p className="font-semibold text-slate-900">
+                <p className="font-semibold text-[#1F1F1F]">
                   {patient.fullName}{" "}
-                  <span className="font-mono font-normal text-slate-500">
+                  <span className="font-mono font-normal text-[#6B7280]">
                     {patient.patientCode}
                   </span>
                 </p>
-                <p className="font-mono text-[11px] text-slate-500">
+                <p className="font-mono text-[11px] text-[#6B7280]">
                   {patient.hasMobile ? (
                     formatIndianMobile(patient.mobileNormalized)
                   ) : (
@@ -144,7 +144,7 @@ export function PatientSearchSelect({
                   )}
                 </p>
               </div>
-              <Check className="size-4 text-sky-600 opacity-0 group-hover:opacity-100" />
+              <Check className="size-4 text-[#D6336C] opacity-0 group-hover:opacity-100" />
             </button>
           ))
         )}

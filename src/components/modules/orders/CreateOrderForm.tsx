@@ -136,10 +136,10 @@ export function CreateOrderForm({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+      <div className="flex items-center gap-2 text-xs font-medium text-[#6B7280]">
         <Link
           href="/orders"
-          className="inline-flex items-center gap-1 text-sky-700 hover:underline"
+          className="inline-flex items-center gap-1 text-[#6B0F2D] hover:underline"
         >
           <ArrowLeft className="size-3.5" />
           Back to Test Orders
@@ -156,9 +156,9 @@ export function CreateOrderForm({
         <GlassCard
           variant="subtle"
           padding="sm"
-          className="flex items-center gap-3 border-sky-200 bg-sky-50/80 text-xs text-sky-900"
+          className="flex items-center gap-3 border-[#F8D7DD] bg-[#F8D7DD]/45 text-xs text-[#6B0F2D]"
         >
-          <CalendarCheck2 className="size-4 shrink-0 text-sky-600" />
+          <CalendarCheck2 className="size-4 shrink-0 text-[#D6336C]" />
           <span>
             Converting appointment on{" "}
             <strong>
@@ -172,7 +172,7 @@ export function CreateOrderForm({
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         <GlassCard className="space-y-4">
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-[#1F1F1F]">
             1. Patient &amp; Order Details
           </h2>
 
@@ -232,10 +232,10 @@ export function CreateOrderForm({
         <GlassCard className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-[#1F1F1F]">
                 2. Tests Included in Order
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#6B7280]">
                 Type any blood test name or tap a quick suggestion below.
               </p>
             </div>
@@ -246,7 +246,7 @@ export function CreateOrderForm({
               onClick={() =>
                 append({ testName: "", initialSampleStatus: "collected" })
               }
-              className="rounded-xl border-sky-200 bg-white/80 text-sky-800"
+              className="rounded-xl border-[#D6336C]/25 bg-white/80 text-[#6B0F2D] hover:bg-[#F8D7DD]/40"
             >
               <Plus className="size-4" />
               Add Test
@@ -259,7 +259,7 @@ export function CreateOrderForm({
                 key={name}
                 type="button"
                 onClick={() => handleQuickPickTest(name)}
-                className="rounded-full border border-sky-200/80 bg-sky-50/75 px-3 py-1 text-xs font-medium text-sky-800 transition hover:bg-sky-100"
+                className="rounded-full border border-[#F8D7DD] bg-[#F8D7DD]/45 px-3 py-1 text-xs font-medium text-[#6B0F2D] transition hover:bg-[#F8D7DD]"
               >
                 + {name}
               </button>
@@ -295,7 +295,7 @@ export function CreateOrderForm({
                   </Label>
                   <select
                     id={`test-sample-${index}`}
-                    className="h-10 w-full rounded-xl border border-slate-200/80 bg-white px-3 text-xs font-medium text-slate-800"
+                    className="h-10 w-full rounded-xl border border-[#6B7280]/20 bg-white px-3 text-xs font-medium text-[#1F1F1F]"
                     {...register(`tests.${index}.initialSampleStatus`)}
                   >
                     <option value="collected">Collected</option>
@@ -339,7 +339,7 @@ export function CreateOrderForm({
           <Button
             type="submit"
             disabled={submitting}
-            className="aqua-gradient-btn h-11 rounded-xl border-0 px-6 font-semibold text-white"
+            className="brand-gradient-btn h-11 rounded-xl border-0 px-6 font-semibold text-white"
           >
             {submitting ? (
               <>

@@ -24,7 +24,7 @@ export function SafeUserButton() {
     return (
       <div
         aria-hidden="true"
-        className="flex size-8 items-center justify-center rounded-full border border-white/80 bg-sky-100/90 text-sky-700"
+        className="flex size-8 items-center justify-center rounded-full border border-white/80 bg-[#F8D7DD]/90 text-[#6B0F2D]"
       >
         <UserRound className="size-4" />
       </div>

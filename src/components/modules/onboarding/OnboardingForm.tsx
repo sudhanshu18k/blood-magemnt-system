@@ -116,14 +116,14 @@ export function OnboardingForm() {
   return (
     <GlassCard padding="lg" className="w-full max-w-xl">
       <div className="mb-6 flex items-start gap-3.5">
-        <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-400 text-white shadow-md shadow-sky-500/20">
+        <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#6B0F2D] to-[#D6336C] text-white shadow-md shadow-[#6B0F2D]/20">
           <Building2 className="size-5" />
         </div>
         <div>
-          <h2 className="text-xl font-semibold text-slate-900">
+          <h2 className="text-xl font-semibold text-[#1F1F1F]">
             Set up your diagnostic clinic
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-[#6B7280]">
             Enter your clinic details once. You can update these and your logo
             anytime from Settings.
           </p>
@@ -180,8 +180,8 @@ export function OnboardingForm() {
 
         <div className="space-y-2">
           <Label htmlFor="clinic-logo">Clinic Logo (Optional)</Label>
-          <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-sky-200/90 bg-white/55 p-4 sm:flex-row sm:items-center">
-            <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/90 bg-sky-50/80 text-sky-600">
+          <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-[#D6336C]/35 bg-white/55 p-4 sm:flex-row sm:items-center">
+            <div className="flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/90 bg-[#F8D7DD]/65 text-[#6B0F2D]">
               {logoPreviewUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -199,9 +199,9 @@ export function OnboardingForm() {
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 onChange={handleLogoChange}
-                className="cursor-pointer rounded-xl border-white/80 bg-white/80 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-sky-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-sky-700"
+                className="cursor-pointer rounded-xl border-white/80 bg-white/80 text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#F8D7DD] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#6B0F2D]"
               />
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#6B7280]">
                 PNG, JPEG, or WebP up to 2 MB. Used on your workspace &amp;
                 printed invoices.
               </p>
@@ -209,8 +209,8 @@ export function OnboardingForm() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 rounded-xl bg-sky-50/80 px-3.5 py-2.5 text-xs text-sky-800">
-          <ShieldCheck className="size-4 shrink-0 text-sky-600" />
+        <div className="flex items-center gap-2 rounded-xl bg-[#E8E6FA]/75 px-3.5 py-2.5 text-xs text-[#6B0F2D]">
+          <ShieldCheck className="size-4 shrink-0 text-[#D6336C]" />
           <span>
             Your clinic gets an isolated workspace and private cloud storage.
           </span>
@@ -219,7 +219,7 @@ export function OnboardingForm() {
         <Button
           type="submit"
           disabled={submitting}
-          className="aqua-gradient-btn h-11 w-full rounded-xl border-0 text-sm font-semibold text-white"
+          className="brand-gradient-btn h-11 w-full rounded-xl border-0 text-sm font-semibold text-white"
         >
           {submitting ? (
             <>

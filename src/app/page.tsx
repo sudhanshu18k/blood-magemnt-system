@@ -32,7 +32,7 @@ export default function HomePage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center p-6">
-          <div className="h-10 w-10 animate-spin rounded-full border-2 border-sky-500 border-t-transparent" />
+          <div className="h-10 w-10 animate-spin rounded-full border-2 border-[#D6336C] border-t-transparent" />
         </div>
       }
     >

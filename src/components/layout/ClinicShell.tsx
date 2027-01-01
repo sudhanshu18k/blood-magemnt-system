@@ -114,14 +114,14 @@ function SidebarNav({
             <div
               key={item.href}
               aria-disabled="true"
-              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-slate-400 select-none"
+              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#6B7280]/60 select-none"
             >
               <span className="flex items-center gap-3">
                 <Icon className="size-4 shrink-0" />
                 {item.label}
               </span>
               {item.phaseHint ? (
-                <span className="rounded-full bg-slate-100/80 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
+                <span className="rounded-full bg-[#E8E6FA]/80 px-2 py-0.5 text-[10px] font-semibold text-[#6B7280]">
                   {item.phaseHint}
                 </span>
               ) : null}
@@ -137,8 +137,8 @@ function SidebarNav({
             className={cn(
               "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200",
               isActive
-                ? "aqua-gradient-btn text-white"
-                : "text-slate-700 hover:bg-white/80 hover:text-sky-700"
+                ? "brand-gradient-btn text-white"
+                : "text-[#1F1F1F]/80 hover:bg-[#F8D7DD]/50 hover:text-[#6B0F2D]"
             )}
           >
             <Icon className="size-4 shrink-0" />
@@ -159,7 +159,7 @@ function BrandHeader({
   return (
     <div className="border-b border-white/75 px-4 py-4">
       <Link href="/dashboard" className="flex items-center gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-400 text-white shadow-md shadow-sky-500/20">
+        <div className="flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#6B0F2D] to-[#D6336C] text-white shadow-md shadow-[#6B0F2D]/20">
           {hasLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -173,18 +173,18 @@ function BrandHeader({
         </div>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
-            <span className="text-xs font-bold tracking-wider text-sky-700 uppercase">
+            <span className="text-xs font-bold tracking-wider text-[#D6336C] uppercase">
               LabSync
             </span>
           </div>
-          <p className="truncate text-sm font-semibold text-slate-900">
+          <p className="truncate text-sm font-semibold text-[#1F1F1F]">
             {clinicName}
           </p>
         </div>
       </Link>
       <div className="mt-3 flex items-center justify-between">
         <StatusPill status={clinicStatus} />
-        <span className="text-[11px] font-medium text-slate-500">
+        <span className="text-[11px] font-medium text-[#6B7280]">
           Single-Owner MVP
         </span>
       </div>
@@ -214,12 +214,12 @@ export function ClinicShell({
         />
         <SidebarNav pathname={pathname} />
         <div className="border-t border-white/75 px-4 py-3.5">
-          <div className="flex items-center justify-between rounded-2xl bg-white/65 px-3 py-2 shadow-sm">
+          <div className="flex items-center justify-between rounded-2xl bg-white/75 px-3 py-2 shadow-sm">
             <div className="min-w-0">
-              <p className="text-xs font-semibold text-slate-800">
+              <p className="text-xs font-semibold text-[#1F1F1F]">
                 Clinic Owner
               </p>
-              <p className="truncate text-[11px] text-slate-500">
+              <p className="truncate text-[11px] text-[#6B7280]">
                 Signed in via Clerk
               </p>
             </div>
@@ -241,7 +241,7 @@ export function ClinicShell({
                   aria-label="Open navigation menu"
                   className="rounded-xl border-white/85 bg-white/80"
                 >
-                  <Menu className="size-5 text-slate-700" />
+                  <Menu className="size-5 text-[#1F1F1F]" />
                 </Button>
               </SheetTrigger>
               <SheetContent
@@ -264,10 +264,10 @@ export function ClinicShell({
               </SheetContent>
             </Sheet>
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-900">
+              <p className="truncate text-sm font-semibold text-[#1F1F1F]">
                 {clinicName}
               </p>
-              <p className="text-[11px] font-medium text-sky-700">LabSync</p>
+              <p className="text-[11px] font-medium text-[#D6336C]">LabSync</p>
             </div>
           </div>
           <SafeUserButton />

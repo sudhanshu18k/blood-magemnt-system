@@ -40,10 +40,10 @@ async function ClinicStatusContent() {
               <ShieldAlert className="size-5" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold text-slate-900">
+              <h1 className="text-xl font-semibold text-[#1F1F1F]">
                 {clinic.name}
               </h1>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#6B7280]">
                 Clinic ID: <span className="font-mono">{clinic.id}</span>
               </p>
             </div>
@@ -51,7 +51,7 @@ async function ClinicStatusContent() {
           <StatusPill status={status} />
         </div>
 
-        <p className="text-sm leading-relaxed text-slate-600">
+        <p className="text-sm leading-relaxed text-[#6B7280]">
           {status === "pending" &&
             "Your clinic registration has been received and is awaiting platform administrator activation. Once activated, your workspace will unlock automatically."}
           {status === "suspended" &&
@@ -77,10 +77,10 @@ export default function ClinicStatusPage() {
     <div className="flex min-h-screen flex-col px-4 py-8 sm:px-6">
       <header className="mx-auto flex w-full max-w-3xl items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-400 text-white shadow-md shadow-sky-500/20">
+          <div className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#6B0F2D] to-[#D6336C] text-white shadow-md shadow-[#6B0F2D]/20">
             <Activity className="size-5" />
           </div>
-          <span className="text-lg font-bold text-slate-900">LabSync</span>
+          <span className="text-lg font-bold text-[#1F1F1F]">LabSync</span>
         </div>
         <SafeUserButton />
       </header>

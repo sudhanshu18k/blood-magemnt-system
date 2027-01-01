@@ -123,11 +123,11 @@ export function AppointmentFormDialog({
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto rounded-2xl border-white/85 bg-white/92 backdrop-blur-2xl sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-slate-900">
-            <CalendarPlus className="size-5 text-sky-600" />
+          <DialogTitle className="flex items-center gap-2 text-[#1F1F1F]">
+            <CalendarPlus className="size-5 text-[#D6336C]" />
             New Appointment / Walk-in
           </DialogTitle>
-          <DialogDescription className="text-slate-600">
+          <DialogDescription className="text-[#6B7280]">
             Record a walk-in patient visit or schedule an upcoming blood draw.
           </DialogDescription>
         </DialogHeader>
@@ -154,8 +154,8 @@ export function AppointmentFormDialog({
                 onClick={() => setValue("visitType", "scheduled")}
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   visitType === "scheduled"
-                    ? "border-sky-500 bg-sky-50 text-sky-800"
-                    : "border-slate-200 bg-white/75 text-slate-600"
+                    ? "border-[#6B0F2D] bg-[#E8E6FA]/70 text-[#6B0F2D]"
+                    : "border-[#6B7280]/20 bg-white/75 text-[#6B7280]"
                 }`}
               >
                 Scheduled Appointment
@@ -165,8 +165,8 @@ export function AppointmentFormDialog({
                 onClick={() => setValue("visitType", "walk_in")}
                 className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                   visitType === "walk_in"
-                    ? "border-cyan-500 bg-cyan-50 text-cyan-800"
-                    : "border-slate-200 bg-white/75 text-slate-600"
+                    ? "border-[#D6336C] bg-[#F8D7DD]/65 text-[#6B0F2D]"
+                    : "border-[#6B7280]/20 bg-white/75 text-[#6B7280]"
                 }`}
               >
                 Walk-in Visit
@@ -228,7 +228,7 @@ export function AppointmentFormDialog({
             <Button
               type="submit"
               disabled={submitting}
-              className="aqua-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn rounded-xl border-0 text-white"
             >
               {submitting ? (
                 <>

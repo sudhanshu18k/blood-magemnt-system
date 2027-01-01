@@ -225,11 +225,11 @@ export function CreateInvoiceDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto rounded-2xl border-white/85 bg-white/92 backdrop-blur-2xl sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-slate-900">
-            <ReceiptIndianRupee className="size-5 text-sky-600" />
+          <DialogTitle className="flex items-center gap-2 text-[#1F1F1F]">
+            <ReceiptIndianRupee className="size-5 text-[#D6336C]" />
             Create Manual Invoice
           </DialogTitle>
-          <DialogDescription className="text-slate-600">
+          <DialogDescription className="text-[#6B7280]">
             Enter custom line items or a single total in ₹. All amounts are
             stored safely as exact integer paise.
           </DialogDescription>
@@ -259,7 +259,7 @@ export function CreateInvoiceDialog({
             {linkedOrder ? (
               <div className="space-y-1.5">
                 <Label>Linked Order</Label>
-                <div className="flex h-10 items-center rounded-xl border border-sky-200 bg-sky-50/75 px-3 font-mono text-xs font-semibold text-sky-900">
+                <div className="flex h-10 items-center rounded-xl border border-[#F8D7DD] bg-[#F8D7DD]/45 px-3 font-mono text-xs font-semibold text-[#6B0F2D]">
                   {linkedOrder.orderNumber}
                 </div>
               </div>
@@ -298,7 +298,7 @@ export function CreateInvoiceDialog({
                     className="h-9 flex-1 rounded-xl bg-white text-xs"
                   />
                   <div className="relative w-32">
-                    <span className="pointer-events-none absolute top-2 left-2.5 text-xs text-slate-400">
+                    <span className="pointer-events-none absolute top-2 left-2.5 text-xs text-[#6B7280]">
                       ₹
                     </span>
                     <Input
@@ -330,7 +330,7 @@ export function CreateInvoiceDialog({
             </div>
           </div>
 
-          <div className="grid gap-3 rounded-xl border border-slate-200/80 bg-slate-50/75 p-3.5 sm:grid-cols-2">
+          <div className="grid gap-3 rounded-xl border border-[#6B7280]/15 bg-[#E8E6FA]/35 p-3.5 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="inv-discount" className="text-xs">
                 Discount (₹)
@@ -346,19 +346,19 @@ export function CreateInvoiceDialog({
             </div>
 
             <div className="space-y-1 text-right text-xs">
-              <p className="text-slate-600">
+              <p className="text-[#6B7280]">
                 Subtotal:{" "}
-                <span className="font-mono font-semibold text-slate-900">
+                <span className="font-mono font-semibold text-[#1F1F1F]">
                   {formatInrFromPaise(subtotalPaise)}
                 </span>
               </p>
-              <p className="text-slate-600">
+              <p className="text-[#6B7280]">
                 Discount:{" "}
-                <span className="font-mono text-slate-700">
+                <span className="font-mono text-[#6B7280]">
                   - {formatInrFromPaise(discountPaise)}
                 </span>
               </p>
-              <p className="text-sm font-bold text-sky-900">
+              <p className="text-sm font-bold text-[#6B0F2D]">
                 Net Payable:{" "}
                 <span className="font-mono">
                   {formatInrFromPaise(netPaise)}
@@ -403,7 +403,7 @@ export function CreateInvoiceDialog({
                     onChange={(e) =>
                       setPayMethod(e.target.value as PaymentMethod)
                     }
-                    className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                    className="h-9 w-full rounded-lg border border-[#6B7280]/20 bg-white px-2 text-xs text-[#1F1F1F]"
                   >
                     <option value="cash">Cash</option>
                     <option value="upi">UPI</option>
@@ -450,7 +450,7 @@ export function CreateInvoiceDialog({
             <Button
               type="submit"
               disabled={submitting}
-              className="aqua-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn rounded-xl border-0 text-white"
             >
               {submitting ? (
                 <>

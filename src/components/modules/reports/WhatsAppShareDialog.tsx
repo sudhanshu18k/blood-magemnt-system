@@ -168,11 +168,11 @@ export function WhatsAppShareDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl border-white/85 bg-white/92 backdrop-blur-2xl sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-slate-900">
+          <DialogTitle className="flex items-center gap-2 text-[#1F1F1F]">
             <MessageCircle className="size-5 text-emerald-600" />
             Share Verified Report via WhatsApp
           </DialogTitle>
-          <DialogDescription className="text-slate-600">
+          <DialogDescription className="text-[#6B7280]">
             Generates a short-lived (72h), revocable link to the verified PDF.
             Review the message below and manually click Send in WhatsApp.
           </DialogDescription>
@@ -189,7 +189,7 @@ export function WhatsAppShareDialog({
                 type="button"
                 disabled={creating || !report}
                 onClick={handleGenerateLink}
-                className="aqua-gradient-btn h-10 w-full rounded-xl border-0 font-semibold text-white"
+                className="brand-gradient-btn h-10 w-full rounded-xl border-0 font-semibold text-white"
               >
                 {creating ? (
                   <>
@@ -209,7 +209,7 @@ export function WhatsAppShareDialog({
                   <input
                     readOnly
                     value={shareData.shareUrl}
-                    className="h-9 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 font-mono text-xs text-slate-700"
+                    className="h-9 flex-1 rounded-xl border border-[#6B7280]/20 bg-[#E8E6FA]/30 px-3 font-mono text-xs text-[#1F1F1F]"
                   />
                   <Button
                     type="button"
@@ -269,21 +269,21 @@ export function WhatsAppShareDialog({
           )}
 
           {activeTokens.length > 0 ? (
-            <div className="space-y-2 border-t border-slate-200/75 pt-3">
-              <p className="text-xs font-semibold text-slate-700">
+            <div className="space-y-2 border-t border-[#6B7280]/15 pt-3">
+              <p className="text-xs font-semibold text-[#1F1F1F]">
                 Active Share Links ({activeTokens.length})
               </p>
               <div className="space-y-1.5">
                 {activeTokens.map((t) => (
                   <div
                     key={t.tokenHash}
-                    className="flex items-center justify-between rounded-xl border border-slate-200/75 bg-slate-50/75 px-3 py-2 text-[11px]"
+                    className="flex items-center justify-between rounded-xl border border-[#6B7280]/15 bg-[#F8D7DD]/25 px-3 py-2 text-[11px]"
                   >
                     <div>
-                      <p className="font-mono text-slate-700">
+                      <p className="font-mono text-[#1F1F1F]">
                         Link #{t.tokenHash.slice(0, 8)} · Views: {t.accessCount}
                       </p>
-                      <p className="text-slate-500">
+                      <p className="text-[#6B7280]">
                         Expires{" "}
                         {new Date(t.expiresAtIso).toLocaleString("en-IN")}
                       </p>

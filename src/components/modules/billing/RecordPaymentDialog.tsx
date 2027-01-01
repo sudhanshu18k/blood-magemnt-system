@@ -115,14 +115,14 @@ export function RecordPaymentDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="rounded-2xl border-white/85 bg-white/92 backdrop-blur-2xl sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-slate-900">
+          <DialogTitle className="flex items-center gap-2 text-[#1F1F1F]">
             <Wallet className="size-5 text-emerald-600" />
             Record Payment
           </DialogTitle>
-          <DialogDescription className="text-slate-600">
+          <DialogDescription className="text-[#6B7280]">
             Invoice <span className="font-mono font-semibold">{invoice.invoiceNumber}</span>{" "}
             · Balance due:{" "}
-            <span className="font-mono font-semibold text-rose-700">
+            <span className="font-mono font-semibold text-[#D6336C]">
               {formatInrFromPaise(invoice.balanceDuePaise)}
             </span>
           </DialogDescription>
@@ -148,7 +148,7 @@ export function RecordPaymentDialog({
               className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                 method === "cash"
                   ? "border-emerald-500 bg-emerald-50 text-emerald-900"
-                  : "border-slate-200 bg-white text-slate-600"
+                  : "border-[#6B7280]/20 bg-white text-[#6B7280]"
               }`}
             >
               Cash
@@ -158,8 +158,8 @@ export function RecordPaymentDialog({
               onClick={() => setMethod("upi")}
               className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                 method === "upi"
-                  ? "border-sky-500 bg-sky-50 text-sky-900"
-                  : "border-slate-200 bg-white text-slate-600"
+                  ? "border-[#6B0F2D] bg-[#F8D7DD]/65 text-[#6B0F2D]"
+                  : "border-[#6B7280]/20 bg-white text-[#6B7280]"
               }`}
             >
               UPI

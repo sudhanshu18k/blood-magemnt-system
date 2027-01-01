@@ -8,14 +8,25 @@ interface GlassStatCardProps {
   value: string | number;
   hint?: string;
   icon: React.ReactNode;
-  tone?: "sky" | "aqua" | "amber" | "emerald" | "rose";
+  tone?:
+    | "burgundy"
+    | "lavender"
+    | "blush"
+    | "sky"
+    | "aqua"
+    | "amber"
+    | "emerald"
+    | "rose";
   href?: string;
   tabular?: boolean;
 }
 
 const iconToneClasses = {
-  sky: "bg-sky-100/90 text-sky-700",
-  aqua: "bg-cyan-100/90 text-cyan-700",
+  burgundy: "bg-[#F8D7DD]/90 text-[#6B0F2D]",
+  lavender: "bg-[#E8E6FA]/95 text-[#6B0F2D]",
+  blush: "bg-[#F8D7DD]/90 text-[#D6336C]",
+  sky: "bg-[#E8E6FA]/95 text-[#6B0F2D]",
+  aqua: "bg-[#F8D7DD]/90 text-[#D6336C]",
   amber: "bg-amber-100/90 text-amber-700",
   emerald: "bg-emerald-100/90 text-emerald-700",
   rose: "bg-rose-100/90 text-rose-700",
@@ -26,7 +37,7 @@ export function GlassStatCard({
   value,
   hint,
   icon,
-  tone = "sky",
+  tone = "burgundy",
   href,
   tabular = true,
 }: GlassStatCardProps) {
@@ -38,7 +49,7 @@ export function GlassStatCard({
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-semibold tracking-wide text-slate-600 uppercase">
+        <p className="text-xs font-semibold tracking-wide text-[#6B7280] uppercase">
           {label}
         </p>
         <div
@@ -53,14 +64,14 @@ export function GlassStatCard({
       <div>
         <p
           className={cn(
-            "text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl",
+            "text-2xl font-bold tracking-tight text-[#1F1F1F] sm:text-3xl",
             tabular && "tabular-nums"
           )}
         >
           {value}
         </p>
         {hint ? (
-          <p className="mt-1 text-xs text-slate-500">{hint}</p>
+          <p className="mt-1 text-xs text-[#6B7280]">{hint}</p>
         ) : null}
       </div>
     </GlassCard>

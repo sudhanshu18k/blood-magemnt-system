@@ -156,8 +156,8 @@ export function AppointmentsWorkspaceClient({
                 onClick={() => setViewMode("list")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   viewMode === "list"
-                    ? "bg-sky-600 text-white shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-[#6B0F2D] text-white shadow-sm"
+                    : "text-[#6B7280] hover:text-[#1F1F1F]"
                 }`}
               >
                 <List className="size-3.5" />
@@ -168,8 +168,8 @@ export function AppointmentsWorkspaceClient({
                 onClick={() => setViewMode("calendar")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   viewMode === "calendar"
-                    ? "bg-sky-600 text-white shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-[#6B0F2D] text-white shadow-sm"
+                    : "text-[#6B7280] hover:text-[#1F1F1F]"
                 }`}
               >
                 <Calendar className="size-3.5" />
@@ -178,7 +178,7 @@ export function AppointmentsWorkspaceClient({
             </div>
             <Button
               onClick={() => setDialogOpen(true)}
-              className="aqua-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
+              className="brand-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
             >
               <CalendarPlus className="size-4" />
               New Appointment
@@ -197,7 +197,7 @@ export function AppointmentsWorkspaceClient({
             aria-label="Filter by appointment status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-xl border border-white/85 bg-white/80 px-3 text-xs font-medium text-slate-700"
+            className="h-9 rounded-xl border border-white/85 bg-white/80 px-3 text-xs font-medium text-[#1F1F1F]"
           >
             <option value="all">All Statuses</option>
             <option value="scheduled">Scheduled</option>
@@ -210,7 +210,7 @@ export function AppointmentsWorkspaceClient({
             aria-label="Filter by visit type"
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value)}
-            className="h-9 rounded-xl border border-white/85 bg-white/80 px-3 text-xs font-medium text-slate-700"
+            className="h-9 rounded-xl border border-white/85 bg-white/80 px-3 text-xs font-medium text-[#1F1F1F]"
           >
             <option value="all">All Visit Types</option>
             <option value="scheduled">Scheduled</option>
@@ -241,7 +241,7 @@ export function AppointmentsWorkspaceClient({
             </Button>
           ) : null}
         </div>
-        <p className="text-xs font-medium text-slate-500">
+        <p className="text-xs font-medium text-[#6B7280]">
           Showing {filteredAppointments.length} appointment(s)
         </p>
       </GlassCard>
@@ -249,7 +249,7 @@ export function AppointmentsWorkspaceClient({
       {viewMode === "calendar" ? (
         <GlassCard className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-[#1F1F1F]">
               {monthTitle}
             </h2>
             <div className="flex items-center gap-1.5">
@@ -288,7 +288,7 @@ export function AppointmentsWorkspaceClient({
             </div>
           </div>
 
-          <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-slate-500">
+          <div className="grid grid-cols-7 gap-1.5 text-center text-xs font-semibold text-[#6B7280]">
             {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
               <div key={d} className="py-1">
                 {d}
@@ -316,22 +316,22 @@ export function AppointmentsWorkspaceClient({
                   }
                   className={`flex min-h-20 flex-col items-start justify-between rounded-xl border p-2 text-left transition ${
                     isSelected
-                      ? "border-sky-500 bg-sky-50/90 ring-2 ring-sky-400/40"
+                      ? "border-[#6B0F2D] bg-[#F8D7DD]/70 ring-2 ring-[#D6336C]/35"
                       : isToday
-                        ? "border-cyan-300 bg-cyan-50/60 hover:bg-cyan-50"
+                        ? "border-[#D6336C]/45 bg-[#E8E6FA]/75 hover:bg-[#E8E6FA]"
                         : "border-white/80 bg-white/60 hover:bg-white/85"
                   }`}
                 >
                   <span
                     className={`text-xs font-semibold ${
-                      isToday ? "text-sky-700" : "text-slate-700"
+                      isToday ? "text-[#6B0F2D]" : "text-[#1F1F1F]"
                     }`}
                   >
                     {dayNum}
                   </span>
                   {dayAppts.length > 0 ? (
                     <div className="w-full space-y-1">
-                      <span className="inline-block rounded-full bg-sky-600/90 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                      <span className="inline-block rounded-full bg-[#6B0F2D] px-1.5 py-0.5 text-[10px] font-semibold text-white">
                         {dayAppts.length} visit{dayAppts.length > 1 ? "s" : ""}
                       </span>
                     </div>
@@ -352,7 +352,7 @@ export function AppointmentsWorkspaceClient({
           action={
             <Button
               onClick={() => setDialogOpen(true)}
-              className="aqua-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn rounded-xl border-0 text-white"
             >
               <CalendarPlus className="size-4" />
               New Appointment
@@ -379,26 +379,26 @@ export function AppointmentsWorkspaceClient({
                     className="border-white/65 hover:bg-white/55"
                   >
                     <TableCell className="pl-5">
-                      <p className="text-xs font-semibold text-slate-900">
+                      <p className="text-xs font-semibold text-[#1F1F1F]">
                         {formatDisplayDate(appt.scheduledDate)}
                       </p>
-                      <p className="font-mono text-xs text-slate-500">
+                      <p className="font-mono text-xs text-[#6B7280]">
                         {formatDisplayTime(appt.scheduledTime)}
                       </p>
                     </TableCell>
                     <TableCell>
                       <Link
                         href={`/patients/${appt.patientId}`}
-                        className="font-semibold text-slate-900 hover:text-sky-700"
+                        className="font-semibold text-[#1F1F1F] hover:text-[#6B0F2D]"
                       >
                         {appt.patientNameSnapshot}
                       </Link>
-                      <p className="font-mono text-[11px] text-slate-500">
+                      <p className="font-mono text-[11px] text-[#6B7280]">
                         {appt.patientCodeSnapshot} ·{" "}
                         {formatIndianMobile(appt.patientMobileSnapshot)}
                       </p>
                       {appt.notes ? (
-                        <p className="mt-0.5 text-xs text-slate-500">
+                        <p className="mt-0.5 text-xs text-[#6B7280]">
                           {appt.notes}
                         </p>
                       ) : null}
@@ -427,7 +427,7 @@ export function AppointmentsWorkspaceClient({
                             <Button
                               asChild
                               size="xs"
-                              className="aqua-gradient-btn rounded-lg border-0 text-white"
+                              className="brand-gradient-btn rounded-lg border-0 text-white"
                             >
                               <Link
                                 href={`/orders/new?patientId=${appt.patientId}&appointmentId=${appt.id}`}
@@ -457,7 +457,7 @@ export function AppointmentsWorkspaceClient({
                                   nextStatus: "no_show",
                                 })
                               }
-                              className="rounded-lg text-slate-600"
+                              className="rounded-lg text-[#6B7280]"
                             >
                               No-show
                             </Button>

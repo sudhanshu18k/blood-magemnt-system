@@ -54,7 +54,18 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         {hasClerkPublishableKey ? (
-          <ClerkProvider appearance={{ theme: shadcn }}>
+          <ClerkProvider
+            appearance={{
+              theme: shadcn,
+              variables: {
+                colorPrimary: "#6B0F2D",
+                colorPrimaryForeground: "#FFFFFF",
+                colorForeground: "#1F1F1F",
+                colorMutedForeground: "#6B7280",
+                colorRing: "#D6336C",
+              },
+            }}
+          >
             {content}
           </ClerkProvider>
         ) : (

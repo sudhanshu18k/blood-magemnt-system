@@ -39,12 +39,12 @@ export default function OnboardingPage() {
     <div className="flex min-h-screen flex-col px-4 py-8 sm:px-6">
       <header className="mx-auto flex w-full max-w-4xl items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-400 text-white shadow-md shadow-sky-500/20">
+          <div className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#6B0F2D] to-[#D6336C] text-white shadow-md shadow-[#6B0F2D]/20">
             <Activity className="size-5" />
           </div>
           <div>
-            <span className="text-lg font-bold text-slate-900">LabSync</span>
-            <p className="text-xs font-medium text-sky-700">
+            <span className="text-lg font-bold text-[#1F1F1F]">LabSync</span>
+            <p className="text-xs font-medium text-[#D6336C]">
               Setting up workspace
             </p>
           </div>
@@ -56,7 +56,7 @@ export default function OnboardingPage() {
         <Suspense
           fallback={
             <GlassCard className="flex h-40 w-full max-w-md items-center justify-center">
-              <p className="text-sm text-slate-600">
+              <p className="text-sm text-[#6B7280]">
                 Preparing your clinic workspace...
               </p>
             </GlassCard>

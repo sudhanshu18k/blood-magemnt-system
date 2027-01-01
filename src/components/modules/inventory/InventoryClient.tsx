@@ -79,7 +79,7 @@ export function InventoryClient({
               setEditingItem(null);
               setItemDialogOpen(true);
             }}
-            className="aqua-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
+            className="brand-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
           >
             <Plus className="size-4" />
             Add Inventory Item
@@ -118,7 +118,7 @@ export function InventoryClient({
         className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="flex flex-1 items-center gap-2">
-          <Search className="ml-2 size-4 shrink-0 text-slate-400" />
+          <Search className="ml-2 size-4 shrink-0 text-[#6B7280]" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -164,7 +164,7 @@ export function InventoryClient({
                   setEditingItem(null);
                   setItemDialogOpen(true);
                 }}
-                className="aqua-gradient-btn rounded-xl border-0 text-white"
+                className="brand-gradient-btn rounded-xl border-0 text-white"
               >
                 <Plus className="size-4" />
                 Add First Item
@@ -193,22 +193,22 @@ export function InventoryClient({
                     className="border-white/65 hover:bg-white/55"
                   >
                     <TableCell className="pl-5">
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-semibold text-[#1F1F1F]">
                         {item.name}
                       </p>
                       {item.notes ? (
-                        <p className="text-[11px] text-slate-500">
+                        <p className="text-[11px] text-[#6B7280]">
                           {item.notes}
                         </p>
                       ) : null}
                     </TableCell>
-                    <TableCell className="text-xs text-slate-600">
+                    <TableCell className="text-xs text-[#6B7280]">
                       {item.category}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs font-bold tabular-nums text-slate-900">
+                    <TableCell className="text-right font-mono text-xs font-bold tabular-nums text-[#1F1F1F]">
                       {item.availableQuantity} {item.unit}
                     </TableCell>
-                    <TableCell className="text-right font-mono text-xs tabular-nums text-slate-600">
+                    <TableCell className="text-right font-mono text-xs tabular-nums text-[#6B7280]">
                       {item.minimumStockQuantity} {item.unit}
                     </TableCell>
                     <TableCell>
@@ -224,7 +224,7 @@ export function InventoryClient({
                           type="button"
                           size="xs"
                           onClick={() => setAdjustingItem(item)}
-                          className="aqua-gradient-btn rounded-lg border-0 text-white"
+                          className="brand-gradient-btn rounded-lg border-0 text-white"
                         >
                           <ArrowDownUp className="size-3" />
                           Adjust
@@ -254,8 +254,8 @@ export function InventoryClient({
 
       {adjustments.length > 0 ? (
         <GlassCard variant="subtle" className="space-y-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-            <History className="size-4 text-sky-600" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <History className="size-4 text-[#D6336C]" />
             Recent Stock Adjustments
           </div>
           <div className="space-y-2">
@@ -265,10 +265,10 @@ export function InventoryClient({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/70 px-3.5 py-2 text-xs"
               >
                 <div>
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold text-[#1F1F1F]">
                     {adj.itemNameSnapshot}
                   </span>{" "}
-                  <span className="text-slate-600">· {adj.reason}</span>
+                  <span className="text-[#6B7280]">· {adj.reason}</span>
                 </div>
                 <div className="font-mono text-xs">
                   <span
@@ -280,7 +280,7 @@ export function InventoryClient({
                   >
                     {adj.delta >= 0 ? `+${adj.delta}` : adj.delta}
                   </span>{" "}
-                  <span className="text-slate-500">
+                  <span className="text-[#6B7280]">
                     ({adj.previousQuantity} → {adj.newQuantity})
                   </span>
                 </div>

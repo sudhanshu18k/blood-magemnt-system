@@ -146,11 +146,11 @@ function VerificationUploadDialog({
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
       <DialogContent className="max-h-[92vh] overflow-y-auto rounded-2xl border-white/85 bg-white/92 backdrop-blur-2xl sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-slate-900">
+          <DialogTitle className="flex items-center gap-2 text-[#1F1F1F]">
             <ShieldCheck className="size-5 text-emerald-600" />
             Record External Professional Verification
           </DialogTitle>
-          <DialogDescription className="text-slate-600">
+          <DialogDescription className="text-[#6B7280]">
             Reports cannot be marked verified without uploading the
             pathologist&apos;s signed/approved Final PDF and reviewer details.
           </DialogDescription>
@@ -225,7 +225,7 @@ function VerificationUploadDialog({
               onChange={(e) => setFinalPdfFile(e.target.files?.[0] ?? null)}
               className="cursor-pointer rounded-xl bg-white text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-emerald-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-emerald-800"
             />
-            <p className="text-[11px] text-slate-500">
+            <p className="text-[11px] text-[#6B7280]">
               PDF up to 15 MB. Stored separately from Draft PDFs in private
               cloud storage.
             </p>
@@ -240,7 +240,7 @@ function VerificationUploadDialog({
               type="file"
               accept="application/pdf,image/png,image/jpeg"
               onChange={(e) => setEvidenceFile(e.target.files?.[0] ?? null)}
-              className="cursor-pointer rounded-xl bg-white text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-sky-100 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-sky-800"
+              className="cursor-pointer rounded-xl bg-white text-xs file:mr-3 file:rounded-lg file:border-0 file:bg-[#E8E6FA] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#6B0F2D]"
             />
           </div>
 
@@ -346,12 +346,12 @@ export function DraftAndVerificationPanel({
       <GlassCard className="space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/75 pb-3">
           <div className="flex items-center gap-2.5">
-            <FileCheck2 className="size-5 text-sky-600" />
+            <FileCheck2 className="size-5 text-[#D6336C]" />
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-[#1F1F1F]">
                 Reports &amp; External Professional Verification
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#6B7280]">
                 Generate a watermarked Draft PDF for your external doctor, then
                 upload the signed Final PDF once reviewed.
               </p>
@@ -367,7 +367,7 @@ export function DraftAndVerificationPanel({
               <p className="text-xs font-bold tracking-wider text-amber-900 uppercase">
                 Step 1 · Draft PDF (For External Review Only)
               </p>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <p className="mt-0.5 text-xs text-[#6B7280]">
                 Watermarked &ldquo;DRAFT — PENDING VERIFICATION&rdquo;. Cannot
                 be shared with patients as a verified report.
               </p>
@@ -377,7 +377,7 @@ export function DraftAndVerificationPanel({
               size="sm"
               disabled={generatingDraft || order.overallResultStatus === "pending"}
               onClick={handleGenerateDraft}
-              className="aqua-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn rounded-xl border-0 text-white"
             >
               {generatingDraft ? (
                 <>
@@ -402,10 +402,10 @@ export function DraftAndVerificationPanel({
           {activeDraft ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/90 bg-white/85 px-3.5 py-2.5">
               <div>
-                <p className="font-mono text-xs font-semibold text-slate-900">
+                <p className="font-mono text-xs font-semibold text-[#1F1F1F]">
                   {activeDraft.fileName}
                 </p>
-                <p className="text-[11px] text-slate-500">
+                <p className="text-[11px] text-[#6B7280]">
                   Draft v{activeDraft.version} ·{" "}
                   {(activeDraft.fileSizeBytes / 1024).toFixed(1)} KB
                 </p>
@@ -449,7 +449,7 @@ export function DraftAndVerificationPanel({
               <p className="text-xs font-bold tracking-wider text-emerald-900 uppercase">
                 Step 2 · External Professional Verification &amp; Final Report
               </p>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <p className="mt-0.5 text-xs text-[#6B7280]">
                 Upload the signed Final PDF returned by your qualified
                 pathologist/doctor to unlock patient delivery &amp; WhatsApp
                 sharing.
@@ -475,12 +475,12 @@ export function DraftAndVerificationPanel({
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <CheckCircle2 className="size-4 text-emerald-600" />
-                    <span className="font-mono text-xs font-bold text-slate-900">
+                    <span className="font-mono text-xs font-bold text-[#1F1F1F]">
                       {activeVerified.fileName}
                     </span>
                   </div>
                   {activeVerified.verification ? (
-                    <p className="text-xs text-slate-700">
+                    <p className="text-xs text-[#1F1F1F]">
                       Verified by{" "}
                       <strong>
                         {activeVerified.verification.reviewerName}
@@ -493,7 +493,7 @@ export function DraftAndVerificationPanel({
                     </p>
                   ) : null}
                   {activeVerified.verification?.approvalNotes ? (
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-[#6B7280]">
                       Note: {activeVerified.verification.approvalNotes}
                     </p>
                   ) : null}
@@ -540,7 +540,7 @@ export function DraftAndVerificationPanel({
               </div>
             </div>
           ) : (
-            <div className="flex items-center gap-2 text-xs text-slate-600">
+            <div className="flex items-center gap-2 text-xs text-[#6B7280]">
               <FileWarning className="size-4 text-amber-600" />
               <span>
                 No verified final report uploaded yet. Patient sharing remains
@@ -554,8 +554,8 @@ export function DraftAndVerificationPanel({
       {/* Report & Verification History */}
       {reports.length > 0 ? (
         <GlassCard variant="subtle" className="space-y-3">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-            <History className="size-4 text-sky-600" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#1F1F1F]">
+            <History className="size-4 text-[#D6336C]" />
             Report &amp; Verification Audit History ({reports.length})
           </div>
           <div className="space-y-2">
@@ -565,10 +565,10 @@ export function DraftAndVerificationPanel({
                 className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/70 px-3.5 py-2.5 text-xs"
               >
                 <div>
-                  <p className="font-mono font-semibold text-slate-900">
+                  <p className="font-mono font-semibold text-[#1F1F1F]">
                     v{rep.version} · {rep.fileName}
                   </p>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[#6B7280]">
                     Created {new Date(rep.createdAtIso).toLocaleString("en-IN")}
                     {rep.verification
                       ? ` · Verified by ${rep.verification.reviewerName} (${rep.verification.reviewerQualification})`
@@ -598,7 +598,7 @@ export function DraftAndVerificationPanel({
                     asChild
                     size="xs"
                     variant="ghost"
-                    className="rounded-lg text-sky-700"
+                    className="rounded-lg text-[#6B0F2D]"
                   >
                     <a
                       href={`/api/reports/${rep.id}/download?disposition=inline`}

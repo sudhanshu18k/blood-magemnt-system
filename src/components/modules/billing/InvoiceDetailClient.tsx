@@ -70,10 +70,10 @@ export function InvoiceDetailClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+      <div className="flex items-center gap-2 text-xs font-medium text-[#6B7280]">
         <Link
           href="/billing"
-          className="inline-flex items-center gap-1 text-sky-700 hover:underline"
+          className="inline-flex items-center gap-1 text-[#6B0F2D] hover:underline"
         >
           <ArrowLeft className="size-3.5" />
           Back to Billing
@@ -91,10 +91,10 @@ export function InvoiceDetailClient({
             <Button
               asChild
               variant="outline"
-              className="h-10 rounded-xl border-white/85 bg-white/80"
+              className="h-10 rounded-xl border-white/85 bg-white/80 text-[#1F1F1F]"
             >
               <Link href={`/billing/${invoice.id}/print`}>
-                <Printer className="size-4 text-sky-700" />
+                <Printer className="size-4 text-[#D6336C]" />
                 A4 Print View
               </Link>
             </Button>
@@ -125,7 +125,7 @@ export function InvoiceDetailClient({
 
       <div className="grid gap-4 sm:grid-cols-4">
         <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs text-slate-500">Status</p>
+          <p className="text-xs text-[#6B7280]">Status</p>
           <div className="mt-1.5">
             <StatusPill
               status={invoice.status}
@@ -142,20 +142,20 @@ export function InvoiceDetailClient({
           </div>
         </GlassCard>
         <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs text-slate-500">Net Payable</p>
-          <p className="mt-1 font-mono text-lg font-bold tabular-nums text-slate-900">
+          <p className="text-xs text-[#6B7280]">Net Payable</p>
+          <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#1F1F1F]">
             {formatInrFromPaise(invoice.netAmountPaise)}
           </p>
         </GlassCard>
         <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs text-slate-500">Paid to Date</p>
+          <p className="text-xs text-[#6B7280]">Paid to Date</p>
           <p className="mt-1 font-mono text-lg font-bold tabular-nums text-emerald-700">
             {formatInrFromPaise(invoice.paidAmountPaise)}
           </p>
         </GlassCard>
         <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs text-slate-500">Balance Due</p>
-          <p className="mt-1 font-mono text-lg font-bold tabular-nums text-rose-700">
+          <p className="text-xs text-[#6B7280]">Balance Due</p>
+          <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#D6336C]">
             {formatInrFromPaise(invoice.balanceDuePaise)}
           </p>
         </GlassCard>
@@ -164,13 +164,13 @@ export function InvoiceDetailClient({
       {/* Line Items */}
       <GlassCard className="space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-[#1F1F1F]">
             Billable Items
           </h2>
           {invoice.orderId ? (
             <Link
               href={`/orders/${invoice.orderId}`}
-              className="font-mono text-xs font-semibold text-sky-700 hover:underline"
+              className="font-mono text-xs font-semibold text-[#6B0F2D] hover:underline"
             >
               Order: {invoice.orderNumberSnapshot}
             </Link>
@@ -187,10 +187,10 @@ export function InvoiceDetailClient({
           <TableBody>
             {invoice.lineItems.map((line) => (
               <TableRow key={line.lineId} className="border-white/65">
-                <TableCell className="text-sm text-slate-800">
+                <TableCell className="text-sm text-[#1F1F1F]">
                   {line.description}
                 </TableCell>
-                <TableCell className="text-right font-mono text-sm tabular-nums text-slate-900">
+                <TableCell className="text-right font-mono text-sm tabular-nums text-[#1F1F1F]">
                   {formatInrFromPaise(line.amountPaise)}
                 </TableCell>
               </TableRow>
@@ -199,19 +199,19 @@ export function InvoiceDetailClient({
         </Table>
 
         <div className="ml-auto max-w-xs space-y-1 border-t border-white/80 pt-3 text-xs">
-          <div className="flex justify-between text-slate-600">
+          <div className="flex justify-between text-[#6B7280]">
             <span>Subtotal</span>
             <span className="font-mono">
               {formatInrFromPaise(invoice.subtotalPaise)}
             </span>
           </div>
-          <div className="flex justify-between text-slate-600">
+          <div className="flex justify-between text-[#6B7280]">
             <span>Discount</span>
             <span className="font-mono">
               - {formatInrFromPaise(invoice.discountPaise)}
             </span>
           </div>
-          <div className="flex justify-between text-sm font-bold text-slate-900">
+          <div className="flex justify-between text-sm font-bold text-[#1F1F1F]">
             <span>Net Total</span>
             <span className="font-mono">
               {formatInrFromPaise(invoice.netAmountPaise)}
@@ -225,10 +225,10 @@ export function InvoiceDetailClient({
         <div className="flex items-center gap-2">
           <ReceiptIndianRupee className="size-5 text-emerald-600" />
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-[#1F1F1F]">
               Payment Receipts History ({payments.length})
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#6B7280]">
               Append-only payment ledger. Previous receipts are never
               overwritten.
             </p>
@@ -236,7 +236,7 @@ export function InvoiceDetailClient({
         </div>
 
         {payments.length === 0 ? (
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#6B7280]">
             No payments recorded yet for this invoice.
           </p>
         ) : (
@@ -254,20 +254,20 @@ export function InvoiceDetailClient({
               <TableBody>
                 {payments.map((pay) => (
                   <TableRow key={pay.id} className="border-white/65">
-                    <TableCell className="font-mono text-xs font-semibold text-slate-900">
+                    <TableCell className="font-mono text-xs font-semibold text-[#1F1F1F]">
                       {pay.receiptNumber}
                     </TableCell>
-                    <TableCell className="text-xs text-slate-600">
+                    <TableCell className="text-xs text-[#6B7280]">
                       {formatDisplayDate(pay.paymentDate)}
                     </TableCell>
                     <TableCell>
                       <StatusPill
                         status={pay.method}
                         label={pay.method.toUpperCase()}
-                        tone={pay.method === "upi" ? "sky" : "emerald"}
+                        tone={pay.method === "upi" ? "lavender" : "emerald"}
                       />
                     </TableCell>
-                    <TableCell className="text-xs text-slate-600">
+                    <TableCell className="text-xs text-[#6B7280]">
                       {pay.upiReference || pay.notes || "—"}
                     </TableCell>
                     <TableCell className="text-right font-mono text-xs font-semibold tabular-nums text-emerald-700">

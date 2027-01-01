@@ -186,11 +186,11 @@ export function QuickPatientDialog({
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl border-white/85 bg-white/92 backdrop-blur-2xl sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-slate-900">
-            <UserPlus className="size-5 text-sky-600" />
+          <DialogTitle className="flex items-center gap-2 text-[#1F1F1F]">
+            <UserPlus className="size-5 text-[#D6336C]" />
             Register Patient
           </DialogTitle>
-          <DialogDescription className="text-slate-600">
+          <DialogDescription className="text-[#6B7280]">
             Quick registration needs just name and mobile number (or mark no
             mobile number).
           </DialogDescription>
@@ -202,7 +202,7 @@ export function QuickPatientDialog({
             <Input
               id="qp-name"
               placeholder="e.g., Ramesh Kulkarni"
-              className="h-10 rounded-xl border-slate-200/80 bg-white/85"
+              className="h-10 rounded-xl border-[#6B7280]/20 bg-white/85"
               {...register("fullName")}
             />
             {errors.fullName ? (
@@ -215,7 +215,7 @@ export function QuickPatientDialog({
           <div className="space-y-2">
             <div className="flex items-center justify-between gap-2">
               <Label htmlFor="qp-mobile">Mobile Number</Label>
-              <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600">
+              <label className="flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#6B7280]">
                 <input
                   type="checkbox"
                   checked={!hasMobile}
@@ -228,7 +228,7 @@ export function QuickPatientDialog({
                       setManualMatches(null);
                     }
                   }}
-                  className="size-3.5 rounded accent-sky-600"
+                  className="size-3.5 rounded accent-[#D6336C]"
                 />
                 Patient has no mobile number
               </label>
@@ -241,7 +241,7 @@ export function QuickPatientDialog({
               placeholder={
                 hasMobile ? "10-digit mobile e.g. 9876543210" : "No mobile number"
               }
-              className="h-10 rounded-xl border-slate-200/80 bg-white/85 disabled:opacity-60"
+              className="h-10 rounded-xl border-[#6B7280]/20 bg-white/85 disabled:opacity-60"
               {...register("mobile")}
             />
             {errors.mobile ? (
@@ -264,10 +264,10 @@ export function QuickPatientDialog({
                         className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white/80 px-2.5 py-1.5"
                       >
                         <div>
-                          <span className="font-semibold text-slate-900">
+                          <span className="font-semibold text-[#1F1F1F]">
                             {match.fullName}
                           </span>{" "}
-                          <span className="font-mono text-[11px] text-slate-500">
+                          <span className="font-mono text-[11px] text-[#6B7280]">
                             ({match.patientCode} ·{" "}
                             {formatIndianMobile(match.mobileNormalized)})
                           </span>
@@ -281,7 +281,7 @@ export function QuickPatientDialog({
                               handleClose(false);
                               onSelectExisting(match);
                             }}
-                            className="rounded-lg border-sky-200 text-sky-700"
+                            className="rounded-lg border-[#D6336C]/25 text-[#6B0F2D]"
                           >
                             Use Existing
                           </Button>
@@ -289,7 +289,7 @@ export function QuickPatientDialog({
                           <Link
                             href={`/patients/${match.id}`}
                             onClick={() => handleClose(false)}
-                            className="font-semibold text-sky-700 underline"
+                            className="font-semibold text-[#6B0F2D] underline"
                           >
                             Open Profile
                           </Link>
@@ -316,7 +316,7 @@ export function QuickPatientDialog({
           <button
             type="button"
             onClick={() => setShowOptional((prev) => !prev)}
-            className="flex w-full items-center justify-between rounded-xl border border-slate-200/75 bg-slate-50/70 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100/70"
+            className="flex w-full items-center justify-between rounded-xl border border-[#E8E6FA] bg-[#E8E6FA]/55 px-3.5 py-2 text-xs font-semibold text-[#6B0F2D] hover:bg-[#F8D7DD]/45"
           >
             <span>Optional Details (Age / DOB, Gender, Address, Doctor)</span>
             {showOptional ? (
@@ -327,7 +327,7 @@ export function QuickPatientDialog({
           </button>
 
           {showOptional ? (
-            <div className="space-y-3 rounded-xl border border-slate-200/70 bg-white/60 p-3.5">
+            <div className="space-y-3 rounded-xl border border-[#6B7280]/15 bg-white/65 p-3.5">
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="space-y-1.5">
                   <Label htmlFor="qp-dob" className="text-xs">
@@ -360,7 +360,7 @@ export function QuickPatientDialog({
                   </Label>
                   <select
                     id="qp-gender"
-                    className="h-9 w-full rounded-lg border border-slate-200 bg-white px-2.5 text-xs text-slate-800"
+                    className="h-9 w-full rounded-lg border border-[#6B7280]/20 bg-white px-2.5 text-xs text-[#1F1F1F]"
                     {...register("gender")}
                   >
                     <option value="">Select</option>
@@ -411,7 +411,7 @@ export function QuickPatientDialog({
             <Button
               type="submit"
               disabled={submitting}
-              className="aqua-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn rounded-xl border-0 text-white"
             >
               {submitting ? (
                 <>

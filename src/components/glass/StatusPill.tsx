@@ -1,6 +1,9 @@
 import { cn } from "@/lib/utils";
 
 export type StatusTone =
+  | "burgundy"
+  | "lavender"
+  | "blush"
   | "sky"
   | "amber"
   | "emerald"
@@ -9,12 +12,15 @@ export type StatusTone =
   | "aqua";
 
 const toneClasses: Record<StatusTone, string> = {
-  sky: "bg-sky-100/85 text-sky-800 border-sky-200/90",
-  aqua: "bg-cyan-100/85 text-cyan-800 border-cyan-200/90",
+  burgundy: "bg-[#6B0F2D]/10 text-[#6B0F2D] border-[#6B0F2D]/20",
+  lavender: "bg-[#E8E6FA]/90 text-[#6B0F2D] border-[#D7D2F5]",
+  blush: "bg-[#F8D7DD]/90 text-[#6B0F2D] border-[#F1BBC6]",
+  sky: "bg-[#E8E6FA]/90 text-[#6B0F2D] border-[#D7D2F5]",
+  aqua: "bg-[#F8D7DD]/90 text-[#6B0F2D] border-[#F1BBC6]",
   amber: "bg-amber-100/85 text-amber-800 border-amber-200/90",
   emerald: "bg-emerald-100/85 text-emerald-800 border-emerald-200/90",
   rose: "bg-rose-100/85 text-rose-800 border-rose-200/90",
-  slate: "bg-slate-100/85 text-slate-700 border-slate-200/90",
+  slate: "bg-[#1F1F1F]/5 text-[#6B7280] border-[#6B7280]/20",
 };
 
 const defaultStatusToneMap: Record<string, { label: string; tone: StatusTone }> = {
@@ -22,12 +28,12 @@ const defaultStatusToneMap: Record<string, { label: string; tone: StatusTone }> 
   pending: { label: "Pending Approval", tone: "amber" },
   suspended: { label: "Suspended", tone: "rose" },
   deactivated: { label: "Deactivated", tone: "slate" },
-  scheduled: { label: "Scheduled", tone: "sky" },
-  walk_in: { label: "Walk-in", tone: "aqua" },
+  scheduled: { label: "Scheduled", tone: "lavender" },
+  walk_in: { label: "Walk-in", tone: "blush" },
   completed: { label: "Completed", tone: "emerald" },
   cancelled: { label: "Cancelled", tone: "slate" },
   no_show: { label: "No-show", tone: "rose" },
-  collected: { label: "Collected", tone: "sky" },
+  collected: { label: "Collected", tone: "lavender" },
   processing: { label: "Processing", tone: "amber" },
   pending_verification: { label: "Pending Verification", tone: "amber" },
   verified: { label: "Verified", tone: "emerald" },
@@ -67,11 +73,15 @@ export function StatusPill({
         className={cn(
           "size-1.5 rounded-full",
           resolvedTone === "emerald" && "bg-emerald-500",
-          resolvedTone === "sky" && "bg-sky-500",
-          resolvedTone === "aqua" && "bg-cyan-500",
+          (resolvedTone === "burgundy" ||
+            resolvedTone === "lavender" ||
+            resolvedTone === "blush" ||
+            resolvedTone === "sky" ||
+            resolvedTone === "aqua") &&
+            "bg-[#D6336C]",
           resolvedTone === "amber" && "bg-amber-500",
           resolvedTone === "rose" && "bg-rose-500",
-          resolvedTone === "slate" && "bg-slate-400"
+          resolvedTone === "slate" && "bg-[#6B7280]"
         )}
       />
       {resolvedLabel}

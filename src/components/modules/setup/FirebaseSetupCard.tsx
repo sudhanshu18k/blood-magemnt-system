@@ -39,11 +39,11 @@ export function FirebaseSetupCard({
 
       {missingKeys && missingKeys.length > 0 ? (
         <>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#6B7280]">
             Your project is missing these server-side Service Account keys in{" "}
             <code>.env.local</code>:
           </p>
-          <ul className="list-disc space-y-1 pl-5 font-mono text-xs text-slate-800">
+          <ul className="list-disc space-y-1 pl-5 font-mono text-xs text-[#1F1F1F]">
             {missingKeys.map((key) => (
               <li key={key}>{key}</li>
             ))}
@@ -51,9 +51,9 @@ export function FirebaseSetupCard({
         </>
       ) : (
         <>
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-[#6B7280]">
             Your Service Account credentials loaded, but Firebase project{" "}
-            <code className="rounded bg-sky-50 px-1.5 py-0.5 font-semibold text-sky-900">
+            <code className="rounded bg-[#F8D7DD]/70 px-1.5 py-0.5 font-semibold text-[#6B0F2D]">
               {safeProjectId || "unknown"}
             </code>{" "}
             still needs <strong>Cloud Firestore</strong> and{" "}
@@ -67,8 +67,8 @@ export function FirebaseSetupCard({
             </div>
           ) : null}
 
-          <div className="rounded-xl border border-sky-100 bg-sky-50/80 p-3.5 text-xs leading-relaxed text-slate-700">
-            <p className="font-semibold text-sky-900">
+          <div className="rounded-xl border border-[#E8E6FA] bg-[#E8E6FA]/55 p-3.5 text-xs leading-relaxed text-[#1F1F1F]">
+            <p className="font-semibold text-[#6B0F2D]">
               Complete these 2 steps in Firebase Console:
             </p>
             <ol className="mt-1.5 list-decimal space-y-1.5 pl-4">
@@ -94,7 +94,7 @@ export function FirebaseSetupCard({
               <Button
                 asChild
                 variant="outline"
-                className="h-9 rounded-xl border-sky-200 bg-white/80 text-xs font-medium text-sky-800"
+                className="h-9 rounded-xl border-[#D6336C]/25 bg-white/80 text-xs font-medium text-[#6B0F2D]"
               >
                 <a
                   href={enableFirestoreApiUrl}
@@ -109,7 +109,7 @@ export function FirebaseSetupCard({
             <Button
               asChild
               variant="outline"
-              className="h-9 rounded-xl border-sky-200 bg-white/80 text-xs font-medium text-sky-800"
+              className="h-9 rounded-xl border-[#D6336C]/25 bg-white/80 text-xs font-medium text-[#6B0F2D]"
             >
               <a href={firestoreUrl} target="_blank" rel="noreferrer">
                 Open Firestore
@@ -119,7 +119,7 @@ export function FirebaseSetupCard({
             <Button
               asChild
               variant="outline"
-              className="h-9 rounded-xl border-sky-200 bg-white/80 text-xs font-medium text-sky-800"
+              className="h-9 rounded-xl border-[#D6336C]/25 bg-white/80 text-xs font-medium text-[#6B0F2D]"
             >
               <a href={storageUrl} target="_blank" rel="noreferrer">
                 Open Storage
@@ -129,7 +129,7 @@ export function FirebaseSetupCard({
             <Button
               type="button"
               onClick={() => router.refresh()}
-              className="aqua-gradient-btn h-9 rounded-xl border-0 px-4 text-xs font-semibold text-white"
+              className="brand-gradient-btn h-9 rounded-xl border-0 px-4 text-xs font-semibold text-white"
             >
               <RefreshCw className="size-3.5" />
               Retry Connection

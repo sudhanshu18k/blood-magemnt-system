@@ -136,10 +136,10 @@ export function PatientProfileClient({
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+      <div className="flex items-center gap-2 text-xs font-medium text-[#6B7280]">
         <Link
           href="/patients"
-          className="inline-flex items-center gap-1 text-sky-700 hover:underline"
+          className="inline-flex items-center gap-1 text-[#6B0F2D] hover:underline"
         >
           <ArrowLeft className="size-3.5" />
           Back to Patients
@@ -161,10 +161,10 @@ export function PatientProfileClient({
             <Button
               asChild
               variant="outline"
-              className="h-10 rounded-xl border-white/85 bg-white/80"
+              className="h-10 rounded-xl border-white/85 bg-white/80 text-[#1F1F1F]"
             >
               <Link href={`/appointments?patientId=${patient.id}&new=1`}>
-                <CalendarClock className="size-4 text-sky-700" />
+                <CalendarClock className="size-4 text-[#D6336C]" />
                 Schedule Appointment
               </Link>
             </Button>
@@ -172,9 +172,9 @@ export function PatientProfileClient({
               type="button"
               variant="outline"
               onClick={() => setActiveTab("reports")}
-              className="h-10 rounded-xl border-white/85 bg-white/80"
+              className="h-10 rounded-xl border-white/85 bg-white/80 text-[#1F1F1F]"
             >
-              <FileText className="size-4 text-cyan-700" />
+              <FileText className="size-4 text-[#6B0F2D]" />
               View Reports
             </Button>
             <Button
@@ -190,14 +190,14 @@ export function PatientProfileClient({
                   setActiveTab("billing");
                 }
               }}
-              className="h-10 rounded-xl border-white/85 bg-white/80"
+              className="h-10 rounded-xl border-white/85 bg-white/80 text-[#1F1F1F]"
             >
               <ReceiptIndianRupee className="size-4 text-emerald-700" />
               Record Payment
             </Button>
             <Button
               asChild
-              className="aqua-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
+              className="brand-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
             >
               <Link href={`/orders/new?patientId=${patient.id}`}>
                 <FlaskConical className="size-4" />
@@ -211,34 +211,34 @@ export function PatientProfileClient({
       {/* Summary Strip */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs font-medium text-slate-500">Contact</p>
-          <p className="mt-1 font-mono text-sm font-semibold text-slate-900">
+          <p className="text-xs font-medium text-[#6B7280]">Contact</p>
+          <p className="mt-1 font-mono text-sm font-semibold text-[#1F1F1F]">
             {patient.hasMobile ? (
               formatIndianMobile(patient.mobileNormalized)
             ) : (
-              <span className="inline-flex items-center gap-1 text-slate-500">
+              <span className="inline-flex items-center gap-1 text-[#6B7280]">
                 <PhoneOff className="size-3.5" /> No mobile
               </span>
             )}
           </p>
         </GlassCard>
         <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs font-medium text-slate-500">Test Orders</p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">
+          <p className="text-xs font-medium text-[#6B7280]">Test Orders</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-[#1F1F1F]">
             {orders.length}
           </p>
         </GlassCard>
         <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs font-medium text-slate-500">Appointments</p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">
+          <p className="text-xs font-medium text-[#6B7280]">Appointments</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-[#1F1F1F]">
             {appointments.length}
           </p>
         </GlassCard>
         <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-xs font-medium text-[#6B7280]">
             Outstanding Balance
           </p>
-          <p className="mt-1 font-mono text-lg font-bold tabular-nums text-slate-900">
+          <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#1F1F1F]">
             {formatInrFromPaise(patient.totalOutstandingPaise)}
           </p>
         </GlassCard>
@@ -268,15 +268,15 @@ export function PatientProfileClient({
             <form onSubmit={handleSubmit(onSave)} className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/75 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <Stethoscope className="size-5 text-sky-600" />
-                  <h2 className="text-base font-semibold text-slate-900">
+                  <Stethoscope className="size-5 text-[#D6336C]" />
+                  <h2 className="text-base font-semibold text-[#1F1F1F]">
                     Demographics &amp; Medical Background
                   </h2>
                 </div>
                 <Button
                   type="submit"
                   disabled={saving || !isDirty}
-                  className="aqua-gradient-btn h-9 rounded-xl border-0 px-4 text-white"
+                  className="brand-gradient-btn h-9 rounded-xl border-0 px-4 text-white"
                 >
                   {saving ? (
                     <>
@@ -310,7 +310,7 @@ export function PatientProfileClient({
                 <div className="space-y-1.5">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="pf-mobile">Mobile Number</Label>
-                    <label className="flex cursor-pointer items-center gap-1.5 text-xs text-slate-600">
+                    <label className="flex cursor-pointer items-center gap-1.5 text-xs text-[#6B7280]">
                       <input
                         type="checkbox"
                         checked={!hasMobile}
@@ -323,7 +323,7 @@ export function PatientProfileClient({
                             setValue("mobile", "", { shouldDirty: true });
                           }
                         }}
-                        className="size-3.5 accent-sky-600"
+                        className="size-3.5 accent-[#D6336C]"
                       />
                       No mobile
                     </label>
@@ -377,7 +377,7 @@ export function PatientProfileClient({
                   <Label htmlFor="pf-gender">Gender</Label>
                   <select
                     id="pf-gender"
-                    className="h-10 w-full rounded-xl border border-slate-200/80 bg-white/80 px-3 text-sm"
+                    className="h-10 w-full rounded-xl border border-[#6B7280]/20 bg-white/80 px-3 text-sm text-[#1F1F1F]"
                     {...register("gender")}
                   >
                     <option value="">Not specified</option>
@@ -446,7 +446,7 @@ export function PatientProfileClient({
               action={
                 <Button
                   asChild
-                  className="aqua-gradient-btn rounded-xl border-0 text-white"
+                  className="brand-gradient-btn rounded-xl border-0 text-white"
                 >
                   <Link href={`/appointments?patientId=${patient.id}&new=1`}>
                     Schedule Appointment
@@ -463,7 +463,7 @@ export function PatientProfileClient({
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-semibold text-slate-900">
+                      <span className="text-sm font-semibold text-[#1F1F1F]">
                         {formatDisplayDate(appt.scheduledDate)} at{" "}
                         {formatDisplayTime(appt.scheduledTime)}
                       </span>
@@ -471,7 +471,7 @@ export function PatientProfileClient({
                       <StatusPill status={appt.status} />
                     </div>
                     {appt.notes ? (
-                      <p className="mt-1 text-xs text-slate-600">{appt.notes}</p>
+                      <p className="mt-1 text-xs text-[#6B7280]">{appt.notes}</p>
                     ) : null}
                   </div>
                   {appt.convertedOrderId ? (
@@ -489,7 +489,7 @@ export function PatientProfileClient({
                     <Button
                       asChild
                       size="xs"
-                      className="aqua-gradient-btn rounded-lg border-0 text-white"
+                      className="brand-gradient-btn rounded-lg border-0 text-white"
                     >
                       <Link
                         href={`/orders/new?patientId=${patient.id}&appointmentId=${appt.id}`}
@@ -513,7 +513,7 @@ export function PatientProfileClient({
               action={
                 <Button
                   asChild
-                  className="aqua-gradient-btn rounded-xl border-0 text-white"
+                  className="brand-gradient-btn rounded-xl border-0 text-white"
                 >
                   <Link href={`/orders/new?patientId=${patient.id}`}>
                     Create Test Order
@@ -529,11 +529,11 @@ export function PatientProfileClient({
                     <div>
                       <Link
                         href={`/orders/${order.id}`}
-                        className="font-mono text-sm font-bold text-sky-800 hover:underline"
+                        className="font-mono text-sm font-bold text-[#6B0F2D] hover:underline"
                       >
                         {order.orderNumber}
                       </Link>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#6B7280]">
                         Order Date: {formatDisplayDate(order.orderDate)} ·{" "}
                         {order.tests.length} test(s)
                       </p>
@@ -558,10 +558,10 @@ export function PatientProfileClient({
                         className="rounded-xl border border-white/80 bg-white/75 px-3 py-2 text-xs"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-semibold text-slate-800">
+                          <span className="font-semibold text-[#1F1F1F]">
                             {test.testName}
                           </span>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-[11px] text-[#6B7280]">
                             Sample: {test.sampleStatus} · Result:{" "}
                             {test.resultStatus}
                           </span>
@@ -571,12 +571,12 @@ export function PatientProfileClient({
                             {test.parameters.map((param) => (
                               <div
                                 key={param.parameterId}
-                                className="flex items-center justify-between rounded-lg bg-slate-50/80 px-2.5 py-1"
+                                className="flex items-center justify-between rounded-lg bg-[#E8E6FA]/35 px-2.5 py-1"
                               >
-                                <span className="text-slate-600">
+                                <span className="text-[#6B7280]">
                                   {param.parameterName}
                                 </span>
-                                <span className="font-mono font-semibold text-slate-900">
+                                <span className="font-mono font-semibold text-[#1F1F1F]">
                                   {param.resultValue} {param.unit}
                                 </span>
                               </div>
@@ -607,11 +607,11 @@ export function PatientProfileClient({
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-white/75 p-3.5"
                 >
                   <div>
-                    <p className="font-mono text-sm font-semibold text-slate-900">
+                    <p className="font-mono text-sm font-semibold text-[#1F1F1F]">
                       {rep.orderNumberSnapshot} · {rep.fileName}
                     </p>
                     {rep.verification ? (
-                      <p className="text-xs text-slate-600">
+                      <p className="text-xs text-[#6B7280]">
                         Verified by {rep.verification.reviewerName} (
                         {rep.verification.reviewerQualification}) on{" "}
                         {rep.verification.verifiedDate}
@@ -663,16 +663,16 @@ export function PatientProfileClient({
 
         <TabsContent value="billing" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-slate-600">
+            <p className="text-xs text-[#6B7280]">
               Outstanding Balance:{" "}
-              <strong className="font-mono text-sm text-rose-700">
+              <strong className="font-mono text-sm text-[#D6336C]">
                 {formatInrFromPaise(patient.totalOutstandingPaise)}
               </strong>
             </p>
             <Button
               asChild
               size="sm"
-              className="aqua-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn rounded-xl border-0 text-white"
             >
               <Link href={`/billing?patientId=${patient.id}&new=1`}>
                 <ReceiptIndianRupee className="size-3.5" />
@@ -689,7 +689,7 @@ export function PatientProfileClient({
             />
           ) : (
             <GlassCard className="space-y-3">
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-[#1F1F1F]">
                 Invoice History ({invoices.length})
               </h3>
               {invoices.map((inv) => (
@@ -700,14 +700,14 @@ export function PatientProfileClient({
                   <div>
                     <Link
                       href={`/billing/${inv.id}`}
-                      className="font-mono text-sm font-bold text-sky-800 hover:underline"
+                      className="font-mono text-sm font-bold text-[#6B0F2D] hover:underline"
                     >
                       {inv.invoiceNumber}
                     </Link>
-                    <p className="text-slate-500">
+                    <p className="text-[#6B7280]">
                       {formatDisplayDate(inv.invoiceDate)} · Net:{" "}
                       {formatInrFromPaise(inv.netAmountPaise)} · Due:{" "}
-                      <span className="font-semibold text-rose-700">
+                      <span className="font-semibold text-[#D6336C]">
                         {formatInrFromPaise(inv.balanceDuePaise)}
                       </span>
                     </p>
@@ -755,7 +755,7 @@ export function PatientProfileClient({
 
           {payments.length > 0 ? (
             <GlassCard variant="subtle" className="space-y-3">
-              <h3 className="text-sm font-semibold text-slate-900">
+              <h3 className="text-sm font-semibold text-[#1F1F1F]">
                 Payment Receipts History ({payments.length})
               </h3>
               <div className="space-y-2">
@@ -765,10 +765,10 @@ export function PatientProfileClient({
                     className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/70 px-3 py-2 text-xs"
                   >
                     <div>
-                      <span className="font-mono font-semibold text-slate-900">
+                      <span className="font-mono font-semibold text-[#1F1F1F]">
                         {pay.receiptNumber}
                       </span>{" "}
-                      <span className="text-slate-500">
+                      <span className="text-[#6B7280]">
                         · {formatDisplayDate(pay.paymentDate)} ·{" "}
                         {pay.method.toUpperCase()}
                         {pay.upiReference ? ` (${pay.upiReference})` : ""}

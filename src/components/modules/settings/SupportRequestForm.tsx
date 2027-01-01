@@ -62,14 +62,14 @@ export function SupportRequestForm() {
   return (
     <GlassCard>
       <div className="mb-5 flex items-center gap-3">
-        <div className="flex size-10 items-center justify-center rounded-2xl bg-cyan-100 text-cyan-700">
+        <div className="flex size-10 items-center justify-center rounded-2xl bg-[#E8E6FA] text-[#6B0F2D]">
           <LifeBuoy className="size-5" />
         </div>
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-[#1F1F1F]">
             Contact LabSync Support
           </h2>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-[#6B7280]">
             Need help with your account or clinic setup? Send a request directly
             to platform support.
           </p>
@@ -97,7 +97,7 @@ export function SupportRequestForm() {
             <Label htmlFor="support-category">Category</Label>
             <select
               id="support-category"
-              className="h-10 w-full rounded-xl border border-white/80 bg-white/80 px-3 text-sm text-slate-800 outline-none focus:ring-2 focus:ring-sky-400/50"
+              className="h-10 w-full rounded-xl border border-white/80 bg-white/80 px-3 text-sm text-[#1F1F1F] outline-none focus:ring-2 focus:ring-[#D6336C]/40"
               {...register("category")}
             >
               <option value="technical">Technical Help</option>
@@ -130,7 +130,7 @@ export function SupportRequestForm() {
             type="submit"
             disabled={submitting}
             variant="outline"
-            className="h-10 rounded-xl border-sky-200 bg-white/80 px-5 font-medium text-sky-800 hover:bg-sky-50"
+            className="h-10 rounded-xl border-[#D6336C]/25 bg-white/80 px-5 font-medium text-[#6B0F2D] hover:bg-[#F8D7DD]/45"
           >
             {submitting ? (
               <>

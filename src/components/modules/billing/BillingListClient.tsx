@@ -89,7 +89,7 @@ export function BillingListClient({
         actions={
           <Button
             onClick={() => setCreateOpen(true)}
-            className="aqua-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
+            className="brand-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
           >
             <Plus className="size-4" />
             Create Invoice
@@ -99,13 +99,13 @@ export function BillingListClient({
 
       <div className="grid gap-4 sm:grid-cols-3">
         <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs font-medium text-slate-500">Total Invoices</p>
-          <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">
+          <p className="text-xs font-medium text-[#6B7280]">Total Invoices</p>
+          <p className="mt-1 text-2xl font-bold tabular-nums text-[#1F1F1F]">
             {invoices.filter((i) => i.status !== "void").length}
           </p>
         </GlassCard>
         <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-xs font-medium text-[#6B7280]">
             Total Collected (Shown)
           </p>
           <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-emerald-700">
@@ -113,10 +113,10 @@ export function BillingListClient({
           </p>
         </GlassCard>
         <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs font-medium text-slate-500">
+          <p className="text-xs font-medium text-[#6B7280]">
             Outstanding Balance
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-rose-700">
+          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#D6336C]">
             {formatInrFromPaise(totalOutstandingPaise)}
           </p>
         </GlassCard>
@@ -127,7 +127,7 @@ export function BillingListClient({
         className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
       >
         <div className="flex flex-1 items-center gap-2">
-          <Search className="ml-2 size-4 shrink-0 text-slate-400" />
+          <Search className="ml-2 size-4 shrink-0 text-[#6B7280]" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -139,7 +139,7 @@ export function BillingListClient({
           aria-label="Filter by invoice status"
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 rounded-xl border border-white/85 bg-white/80 px-3 text-xs font-medium text-slate-700"
+          className="h-9 rounded-xl border border-white/85 bg-white/80 px-3 text-xs font-medium text-[#1F1F1F]"
         >
           <option value="all">All Statuses</option>
           <option value="unpaid">Unpaid</option>
@@ -157,7 +157,7 @@ export function BillingListClient({
           action={
             <Button
               onClick={() => setCreateOpen(true)}
-              className="aqua-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn rounded-xl border-0 text-white"
             >
               <Plus className="size-4" />
               Create Invoice
@@ -188,22 +188,22 @@ export function BillingListClient({
                     <TableCell className="pl-5">
                       <Link
                         href={`/billing/${inv.id}`}
-                        className="font-mono text-xs font-bold text-sky-800 hover:underline"
+                        className="font-mono text-xs font-bold text-[#6B0F2D] hover:underline"
                       >
                         {inv.invoiceNumber}
                       </Link>
-                      <p className="text-[11px] text-slate-500">
+                      <p className="text-[11px] text-[#6B7280]">
                         {formatDisplayDate(inv.invoiceDate)}
                       </p>
                     </TableCell>
                     <TableCell>
                       <Link
                         href={`/patients/${inv.patientId}`}
-                        className="font-semibold text-slate-900 hover:text-sky-700"
+                        className="font-semibold text-[#1F1F1F] hover:text-[#6B0F2D]"
                       >
                         {inv.patientNameSnapshot}
                       </Link>
-                      <p className="font-mono text-[11px] text-slate-500">
+                      <p className="font-mono text-[11px] text-[#6B7280]">
                         {inv.patientCodeSnapshot}
                         {inv.orderNumberSnapshot
                           ? ` · ${inv.orderNumberSnapshot}`

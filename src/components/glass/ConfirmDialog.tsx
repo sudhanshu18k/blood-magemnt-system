@@ -35,10 +35,10 @@ export function ConfirmDialog({
 }: ConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-2xl border-white/85 bg-white/90 backdrop-blur-2xl sm:max-w-md">
+      <DialogContent className="rounded-2xl border-white/85 bg-white/92 backdrop-blur-2xl sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-slate-900">{title}</DialogTitle>
-          <DialogDescription className="text-slate-600">
+          <DialogTitle className="text-[#1F1F1F]">{title}</DialogTitle>
+          <DialogDescription className="text-[#6B7280]">
             {description}
           </DialogDescription>
         </DialogHeader>
@@ -48,7 +48,7 @@ export function ConfirmDialog({
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={loading}
-            className="rounded-xl border-slate-200/80 bg-white/75"
+            className="rounded-xl border-[#6B7280]/25 bg-white/80 text-[#1F1F1F]"
           >
             {cancelLabel}
           </Button>
@@ -60,7 +60,7 @@ export function ConfirmDialog({
             className={
               destructive
                 ? "rounded-xl"
-                : "aqua-gradient-btn rounded-xl text-white border-0"
+                : "brand-gradient-btn rounded-xl text-white border-0"
             }
           >
             {loading ? "Working..." : confirmLabel}

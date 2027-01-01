@@ -87,13 +87,13 @@ export function StockAdjustDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-2xl border-white/85 bg-white/92 backdrop-blur-2xl sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-slate-900">
-            <ArrowDownUp className="size-5 text-sky-600" />
+          <DialogTitle className="flex items-center gap-2 text-[#1F1F1F]">
+            <ArrowDownUp className="size-5 text-[#D6336C]" />
             Adjust Stock — {item.name}
           </DialogTitle>
-          <DialogDescription className="text-slate-600">
+          <DialogDescription className="text-[#6B7280]">
             Current available:{" "}
-            <strong className="font-mono text-slate-900">
+            <strong className="font-mono text-[#1F1F1F]">
               {item.availableQuantity} {item.unit}
             </strong>{" "}
             (Min: {item.minimumStockQuantity})
@@ -111,7 +111,7 @@ export function StockAdjustDialog({
               className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                 direction === "add"
                   ? "border-emerald-500 bg-emerald-50 text-emerald-900"
-                  : "border-slate-200 bg-white text-slate-600"
+                  : "border-[#6B7280]/20 bg-white text-[#6B7280]"
               }`}
             >
               + Add Stock
@@ -125,7 +125,7 @@ export function StockAdjustDialog({
               className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                 direction === "deduct"
                   ? "border-rose-500 bg-rose-50 text-rose-900"
-                  : "border-slate-200 bg-white text-slate-600"
+                  : "border-[#6B7280]/20 bg-white text-[#6B7280]"
               }`}
             >
               - Deduct Stock
@@ -168,7 +168,7 @@ export function StockAdjustDialog({
             <Button
               type="submit"
               disabled={submitting}
-              className="aqua-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn rounded-xl border-0 text-white"
             >
               {submitting ? (
                 <>

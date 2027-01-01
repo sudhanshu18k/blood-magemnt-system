@@ -118,14 +118,14 @@ export function ClinicProfileForm({
       <GlassCard className="lg:col-span-2">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-white/75 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex size-10 items-center justify-center rounded-2xl bg-sky-100 text-sky-700">
+            <div className="flex size-10 items-center justify-center rounded-2xl bg-[#F8D7DD] text-[#6B0F2D]">
               <Building2 className="size-5" />
             </div>
             <div>
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-[#1F1F1F]">
                 Clinic Profile
               </h2>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-[#6B7280]">
                 Displayed on patient records, invoices, and report headers
               </p>
             </div>
@@ -181,16 +181,16 @@ export function ClinicProfileForm({
           </div>
 
           <div className="flex items-center justify-between pt-2">
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#6B7280]">
               Clinic ID:{" "}
-              <span className="font-mono font-medium text-slate-700">
+              <span className="font-mono font-medium text-[#1F1F1F]">
                 {clinic.id}
               </span>
             </p>
             <Button
               type="submit"
               disabled={savingProfile || !isDirty}
-              className="aqua-gradient-btn h-10 rounded-xl border-0 px-5 text-white"
+              className="brand-gradient-btn h-10 rounded-xl border-0 px-5 text-white"
             >
               {savingProfile ? (
                 <>
@@ -210,16 +210,16 @@ export function ClinicProfileForm({
 
       <GlassCard className="flex flex-col justify-between">
         <div>
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-[#1F1F1F]">
             Clinic Logo
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-[#6B7280]">
             Stored securely in private cloud storage. PNG, JPEG, or WebP (max 2
             MB).
           </p>
 
           <div className="mt-5 flex flex-col items-center justify-center rounded-2xl border border-white/85 bg-white/60 p-6">
-            <div className="flex size-24 items-center justify-center overflow-hidden rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-cyan-50 text-sky-600 shadow-sm">
+            <div className="flex size-24 items-center justify-center overflow-hidden rounded-2xl border border-[#F8D7DD] bg-gradient-to-br from-[#F8D7DD]/70 to-[#E8E6FA]/80 text-[#6B0F2D] shadow-sm">
               {clinic.hasLogo ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -231,7 +231,7 @@ export function ClinicProfileForm({
                 <ImagePlus className="size-8" />
               )}
             </div>
-            <p className="mt-3 text-xs font-medium text-slate-600">
+            <p className="mt-3 text-xs font-medium text-[#6B7280]">
               {clinic.hasLogo ? "Logo uploaded" : "No logo uploaded yet"}
             </p>
           </div>
@@ -240,7 +240,7 @@ export function ClinicProfileForm({
         <div className="mt-5">
           <Label
             htmlFor="logo-upload"
-            className="aqua-gradient-btn flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium text-white transition-opacity"
+            className="brand-gradient-btn flex h-10 cursor-pointer items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium text-white transition-opacity"
           >
             {uploadingLogo ? (
               <>

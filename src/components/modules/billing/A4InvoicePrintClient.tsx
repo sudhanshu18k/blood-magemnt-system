@@ -37,7 +37,7 @@ export function A4InvoicePrintClient({
         <Button
           type="button"
           onClick={() => window.print()}
-          className="aqua-gradient-btn rounded-xl border-0 px-5 text-white"
+          className="brand-gradient-btn rounded-xl border-0 px-5 text-white"
         >
           <Printer className="size-4" />
           Print / Save A4 PDF
@@ -64,7 +64,7 @@ export function A4InvoicePrintClient({
             ) : null}
           </div>
           <div className="text-right">
-            <p className="text-xs font-bold tracking-widest text-sky-700 uppercase">
+            <p className="text-xs font-bold tracking-widest text-slate-700 uppercase">
               Invoice &amp; Receipt
             </p>
             <p className="mt-1 font-mono text-base font-bold text-slate-900">

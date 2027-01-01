@@ -14,11 +14,11 @@ async function SignUpContent() {
   if (!canRenderClerk) {
     return (
       <GlassCard className="max-w-md space-y-3 text-center">
-        <h1 className="text-lg font-semibold text-slate-900">
+        <h1 className="text-lg font-semibold text-[#1F1F1F]">
           Clerk Configuration Needed
         </h1>
-        <p className="text-sm text-slate-600">
-          Run <code className="rounded bg-sky-50 px-1.5 py-0.5 text-sky-800">npx clerk@latest init</code> or add{" "}
+        <p className="text-sm text-[#6B7280]">
+          Run <code className="rounded bg-[#F8D7DD]/70 px-1.5 py-0.5 text-[#6B0F2D]">npx clerk@latest init</code> or add{" "}
           <code>NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY</code> and{" "}
           <code>CLERK_SECRET_KEY</code> to <code>.env.local</code>.
         </p>
@@ -33,10 +33,10 @@ export default function SignUpPage() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center px-4 py-10">
       <Link href="/" className="mb-6 flex items-center gap-2.5">
-        <div className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-sky-500 to-cyan-400 text-white shadow-md shadow-sky-500/20">
+        <div className="flex size-10 items-center justify-center rounded-2xl bg-gradient-to-br from-[#6B0F2D] to-[#D6336C] text-white shadow-md shadow-[#6B0F2D]/20">
           <Activity className="size-5" />
         </div>
-        <span className="text-xl font-bold tracking-tight text-slate-900">
+        <span className="text-xl font-bold tracking-tight text-[#1F1F1F]">
           LabSync
         </span>
       </Link>

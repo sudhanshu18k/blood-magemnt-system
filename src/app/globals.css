@@ -43,33 +43,33 @@
 
 :root {
   color-scheme: light;
-  --background: #f4faff;
-  --foreground: #0f172a;
-  --card: rgba(255, 255, 255, 0.76);
-  --card-foreground: #0f172a;
-  --popover: rgba(255, 255, 255, 0.92);
-  --popover-foreground: #0f172a;
-  --primary: #0284c7;
+  --background: #fdf8fa;
+  --foreground: #1f1f1f;
+  --card: rgba(255, 255, 255, 0.78);
+  --card-foreground: #1f1f1f;
+  --popover: rgba(255, 255, 255, 0.94);
+  --popover-foreground: #1f1f1f;
+  --primary: #6b0f2d;
   --primary-foreground: #ffffff;
-  --secondary: rgba(224, 242, 254, 0.72);
-  --secondary-foreground: #0369a1;
-  --muted: rgba(241, 245, 249, 0.8);
-  --muted-foreground: #475569;
-  --accent: rgba(207, 250, 254, 0.75);
-  --accent-foreground: #0e7490;
-  --destructive: #e11d48;
-  --border: rgba(255, 255, 255, 0.82);
-  --input: rgba(148, 163, 184, 0.35);
-  --ring: rgba(14, 165, 233, 0.45);
+  --secondary: rgba(232, 230, 250, 0.74);
+  --secondary-foreground: #6b0f2d;
+  --muted: rgba(248, 215, 221, 0.36);
+  --muted-foreground: #6b7280;
+  --accent: rgba(248, 215, 221, 0.68);
+  --accent-foreground: #6b0f2d;
+  --destructive: #be123c;
+  --border: rgba(255, 255, 255, 0.84);
+  --input: rgba(107, 15, 45, 0.16);
+  --ring: rgba(214, 51, 108, 0.42);
   --radius: 0.75rem;
-  --sidebar: rgba(255, 255, 255, 0.68);
-  --sidebar-foreground: #0f172a;
-  --sidebar-primary: #0284c7;
+  --sidebar: rgba(255, 255, 255, 0.72);
+  --sidebar-foreground: #1f1f1f;
+  --sidebar-primary: #6b0f2d;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: rgba(224, 242, 254, 0.85);
-  --sidebar-accent-foreground: #0369a1;
-  --sidebar-border: rgba(255, 255, 255, 0.78);
-  --sidebar-ring: rgba(14, 165, 233, 0.4);
+  --sidebar-accent: rgba(248, 215, 221, 0.72);
+  --sidebar-accent-foreground: #6b0f2d;
+  --sidebar-border: rgba(255, 255, 255, 0.8);
+  --sidebar-ring: rgba(214, 51, 108, 0.38);
 }
 
 @layer base {
@@ -82,8 +82,8 @@
   }
 
   body {
-    @apply text-foreground antialiased selection:bg-sky-200/70 selection:text-sky-950;
-    background: linear-gradient(135deg, #f4faff 0%, #eaf4ff 48%, #ecfeff 100%);
+    @apply text-foreground antialiased selection:bg-[#F8D7DD] selection:text-[#6B0F2D];
+    background: linear-gradient(135deg, #fdf8fa 0%, rgba(248, 215, 221, 0.42) 48%, rgba(232, 230, 250, 0.72) 100%);
     min-height: 100vh;
   }
 }
@@ -99,39 +99,40 @@
     -webkit-backdrop-filter: blur(22px) saturate(160%);
     border: 1px solid rgba(255, 255, 255, 0.85);
     box-shadow:
-      0 10px 35px -8px rgba(14, 116, 144, 0.1),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.9);
+      0 10px 35px -8px rgba(107, 15, 45, 0.09),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
   }
 
   .glass-panel-subtle {
-    background: rgba(255, 255, 255, 0.58);
+    background: rgba(255, 255, 255, 0.6);
     backdrop-filter: blur(16px) saturate(140%);
     -webkit-backdrop-filter: blur(16px) saturate(140%);
-    border: 1px solid rgba(255, 255, 255, 0.75);
-    box-shadow: 0 4px 20px -4px rgba(14, 116, 144, 0.07);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow: 0 4px 20px -4px rgba(107, 15, 45, 0.07);
   }
 
   .glass-sidebar {
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.78) 0%,
-      rgba(248, 252, 255, 0.66) 100%
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(253, 244, 248, 0.72) 55%,
+      rgba(232, 230, 250, 0.45) 100%
     );
     backdrop-filter: blur(26px) saturate(170%);
     -webkit-backdrop-filter: blur(26px) saturate(170%);
-    border-right: 1px solid rgba(255, 255, 255, 0.85);
-    box-shadow: 8px 0 32px -12px rgba(14, 116, 144, 0.08);
+    border-right: 1px solid rgba(255, 255, 255, 0.86);
+    box-shadow: 8px 0 32px -12px rgba(107, 15, 45, 0.08);
   }
 
-  .aqua-gradient-btn {
-    background: linear-gradient(135deg, #0284c7 0%, #0ea5e9 50%, #06b6d4 100%);
+  .brand-gradient-btn {
+    background: linear-gradient(135deg, #6b0f2d 0%, #9e1f4d 45%, #d6336c 100%);
     box-shadow:
-      0 8px 20px -6px rgba(2, 132, 199, 0.45),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
+      0 8px 20px -6px rgba(107, 15, 45, 0.42),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.28);
   }
 
-  .aqua-gradient-btn:hover {
-    background: linear-gradient(135deg, #0369a1 0%, #0284c7 50%, #0891b2 100%);
+  .brand-gradient-btn:hover {
+    background: linear-gradient(135deg, #560b23 0%, #861840 45%, #c2255c 100%);
   }
 }
 
@@ -158,7 +159,7 @@
 @media print {
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #1f1f1f !important;
   }
 
   .no-print {
@@ -199,7 +200,7 @@
 @media print {
   body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #1f1f1f !important;
   }
 
   .no-print {

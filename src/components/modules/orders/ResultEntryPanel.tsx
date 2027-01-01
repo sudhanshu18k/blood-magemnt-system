@@ -165,10 +165,10 @@ function SingleTestResultEditor({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-slate-900">
+          <h3 className="text-sm font-semibold text-[#1F1F1F]">
             {test.testName}
           </h3>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-[11px] text-[#6B7280]">
             Enter raw laboratory measurements only. LabSync does not provide
             automated medical diagnoses.
           </p>
@@ -176,7 +176,7 @@ function SingleTestResultEditor({
         <div className="flex items-center gap-2">
           <StatusPill
             status={test.resultStatus}
-            tone={test.resultStatus === "entered" ? "emerald" : "sky"}
+            tone={test.resultStatus === "entered" ? "emerald" : "lavender"}
           />
           <StatusPill status={test.verificationStatus} />
         </div>
@@ -186,10 +186,10 @@ function SingleTestResultEditor({
         {rows.map((row, idx) => (
           <div
             key={`${test.testItemId}-row-${idx}`}
-            className="grid gap-2 rounded-xl border border-slate-200/75 bg-white/85 p-3 sm:grid-cols-12"
+            className="grid gap-2 rounded-xl border border-[#6B7280]/15 bg-white/85 p-3 sm:grid-cols-12"
           >
             <div className="space-y-1 sm:col-span-3">
-              <Label className="text-[11px] text-slate-600">Parameter</Label>
+              <Label className="text-[11px] text-[#6B7280]">Parameter</Label>
               <Input
                 placeholder="e.g., Hemoglobin"
                 value={row.parameterName}
@@ -198,7 +198,7 @@ function SingleTestResultEditor({
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <Label className="text-[11px] text-slate-600">Result Value</Label>
+              <Label className="text-[11px] text-[#6B7280]">Result Value</Label>
               <Input
                 placeholder="e.g., 13.8"
                 value={row.resultValue}
@@ -207,7 +207,7 @@ function SingleTestResultEditor({
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <Label className="text-[11px] text-slate-600">Unit</Label>
+              <Label className="text-[11px] text-[#6B7280]">Unit</Label>
               <Input
                 placeholder="e.g., g/dL"
                 value={row.unit}
@@ -216,7 +216,7 @@ function SingleTestResultEditor({
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <Label className="text-[11px] text-slate-600">
+              <Label className="text-[11px] text-[#6B7280]">
                 Reference Range
               </Label>
               <Input
@@ -229,7 +229,7 @@ function SingleTestResultEditor({
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <Label className="text-[11px] text-slate-600">
+              <Label className="text-[11px] text-[#6B7280]">
                 Comment (Opt.)
               </Label>
               <Input
@@ -258,7 +258,7 @@ function SingleTestResultEditor({
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex-1 space-y-1">
-          <Label className="text-xs text-slate-600">
+          <Label className="text-xs text-[#6B7280]">
             Test Notes / Remarks (Optional)
           </Label>
           <Textarea
@@ -276,7 +276,7 @@ function SingleTestResultEditor({
             size="sm"
             variant="outline"
             onClick={addRow}
-            className="rounded-xl border-sky-200 bg-white/85 text-sky-800"
+            className="rounded-xl border-[#D6336C]/25 bg-white/85 text-[#6B0F2D] hover:bg-[#F8D7DD]/40"
           >
             <Plus className="size-3.5" />
             Add Parameter
@@ -285,7 +285,7 @@ function SingleTestResultEditor({
             type="submit"
             size="sm"
             disabled={saving}
-            className="aqua-gradient-btn rounded-xl border-0 px-4 text-white"
+            className="brand-gradient-btn rounded-xl border-0 px-4 text-white"
           >
             {saving ? (
               <>
@@ -335,18 +335,18 @@ export function ResultEntryPanel({
     <GlassCard className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/75 pb-3">
         <div className="flex items-center gap-2.5">
-          <ClipboardEdit className="size-5 text-sky-600" />
+          <ClipboardEdit className="size-5 text-[#D6336C]" />
           <div>
-            <h2 className="text-base font-semibold text-slate-900">
+            <h2 className="text-base font-semibold text-[#1F1F1F]">
               Manual Test Result Entry
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#6B7280]">
               Enter parameter values for each blood test before generating a
               Draft PDF for external review.
             </p>
           </div>
         </div>
-        <span className="font-mono text-[11px] text-slate-500">
+        <span className="font-mono text-[11px] text-[#6B7280]">
           Revision #{order.resultRevision}
         </span>
       </div>

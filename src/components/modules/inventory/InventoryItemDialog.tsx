@@ -115,11 +115,11 @@ export function InventoryItemDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-2xl border-white/85 bg-white/92 backdrop-blur-2xl sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-slate-900">
-            <PackagePlus className="size-5 text-sky-600" />
+          <DialogTitle className="flex items-center gap-2 text-[#1F1F1F]">
+            <PackagePlus className="size-5 text-[#D6336C]" />
             {isEdit ? "Edit Inventory Item" : "Add Inventory Item"}
           </DialogTitle>
-          <DialogDescription className="text-slate-600">
+          <DialogDescription className="text-[#6B7280]">
             {isEdit
               ? "Update item details and low-stock alert threshold. Use Adjust Stock for quantity changes."
               : "Track blood collection consumables and reagents with low-stock alerts."}
@@ -214,7 +214,7 @@ export function InventoryItemDialog({
             <Button
               type="submit"
               disabled={submitting}
-              className="aqua-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn rounded-xl border-0 text-white"
             >
               {submitting ? (
                 <>

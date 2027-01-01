@@ -45,16 +45,16 @@ async function LiveDashboardContent() {
             <Button
               asChild
               variant="outline"
-              className="h-10 rounded-xl border-white/85 bg-white/80"
+              className="h-10 rounded-xl border-white/85 bg-white/80 text-[#1F1F1F]"
             >
               <Link href="/appointments?new=1">
-                <UserPlus className="size-4 text-sky-700" />
+                <UserPlus className="size-4 text-[#D6336C]" />
                 Walk-in / Appointment
               </Link>
             </Button>
             <Button
               asChild
-              className="aqua-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
+              className="brand-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
             >
               <Link href="/orders/new">
                 <Plus className="size-4" />
@@ -69,9 +69,9 @@ async function LiveDashboardContent() {
         <GlassCard
           variant="subtle"
           padding="sm"
-          className="flex flex-wrap items-center justify-between gap-3 border-sky-200 bg-sky-50/75"
+          className="flex flex-wrap items-center justify-between gap-3 border-[#F8D7DD] bg-[#F8D7DD]/35"
         >
-          <p className="text-xs text-slate-700">
+          <p className="text-xs text-[#1F1F1F]">
             Customize your clinic name, address, and contact number in{" "}
             <strong>Clinic Settings</strong> whenever you are ready.
           </p>
@@ -79,7 +79,7 @@ async function LiveDashboardContent() {
             asChild
             size="xs"
             variant="outline"
-            className="rounded-lg border-sky-200 bg-white text-sky-800"
+            className="rounded-lg border-[#D6336C]/25 bg-white text-[#6B0F2D] hover:bg-[#F8D7DD]/40"
           >
             <Link href="/settings">
               Open Settings <ArrowRight className="size-3.5" />
@@ -123,7 +123,7 @@ async function LiveDashboardContent() {
           value={kpis.todaysPatientsCount}
           hint="Registered or visited today"
           icon={<Users className="size-4" />}
-          tone="sky"
+          tone="burgundy"
           href="/patients"
         />
         <GlassStatCard
@@ -131,7 +131,7 @@ async function LiveDashboardContent() {
           value={kpis.todaysAppointmentsCount}
           hint="Scheduled & walk-in visits"
           icon={<CalendarClock className="size-4" />}
-          tone="aqua"
+          tone="lavender"
           href="/appointments"
         />
         <GlassStatCard
@@ -181,14 +181,14 @@ async function LiveDashboardContent() {
         <GlassCard className="space-y-4">
           <div className="flex items-center justify-between border-b border-white/75 pb-3">
             <div className="flex items-center gap-2">
-              <CalendarClock className="size-4 text-sky-600" />
-              <h2 className="text-base font-semibold text-slate-900">
+              <CalendarClock className="size-4 text-[#D6336C]" />
+              <h2 className="text-base font-semibold text-[#1F1F1F]">
                 Today&apos;s Appointments &amp; Walk-ins
               </h2>
             </div>
             <Link
               href="/appointments"
-              className="text-xs font-semibold text-sky-700 hover:underline"
+              className="text-xs font-semibold text-[#6B0F2D] hover:underline"
             >
               View all
             </Link>
@@ -203,7 +203,7 @@ async function LiveDashboardContent() {
                 <Button
                   asChild
                   size="sm"
-                  className="aqua-gradient-btn rounded-xl border-0 text-white"
+                  className="brand-gradient-btn rounded-xl border-0 text-white"
                 >
                   <Link href="/appointments?new=1">Add Walk-in / Visit</Link>
                 </Button>
@@ -219,11 +219,11 @@ async function LiveDashboardContent() {
                   <div>
                     <Link
                       href={`/patients/${appt.patientId}`}
-                      className="text-sm font-semibold text-slate-900 hover:text-sky-700"
+                      className="text-sm font-semibold text-[#1F1F1F] hover:text-[#6B0F2D]"
                     >
                       {appt.patientNameSnapshot}
                     </Link>
-                    <p className="font-mono text-[11px] text-slate-500">
+                    <p className="font-mono text-[11px] text-[#6B7280]">
                       {formatDisplayTime(appt.scheduledTime)} ·{" "}
                       {appt.patientCodeSnapshot}
                     </p>
@@ -235,7 +235,7 @@ async function LiveDashboardContent() {
                       <Button
                         asChild
                         size="xs"
-                        className="aqua-gradient-btn rounded-lg border-0 text-white"
+                        className="brand-gradient-btn rounded-lg border-0 text-white"
                       >
                         <Link
                           href={`/orders/new?patientId=${appt.patientId}&appointmentId=${appt.id}`}
@@ -255,13 +255,13 @@ async function LiveDashboardContent() {
           <div className="flex items-center justify-between border-b border-white/75 pb-3">
             <div className="flex items-center gap-2">
               <Clock className="size-4 text-amber-600" />
-              <h2 className="text-base font-semibold text-slate-900">
+              <h2 className="text-base font-semibold text-[#1F1F1F]">
                 Active Test Orders
               </h2>
             </div>
             <Link
               href="/orders"
-              className="text-xs font-semibold text-sky-700 hover:underline"
+              className="text-xs font-semibold text-[#6B0F2D] hover:underline"
             >
               View all
             </Link>
@@ -276,7 +276,7 @@ async function LiveDashboardContent() {
                 <Button
                   asChild
                   size="sm"
-                  className="aqua-gradient-btn rounded-xl border-0 text-white"
+                  className="brand-gradient-btn rounded-xl border-0 text-white"
                 >
                   <Link href="/orders/new">Create Test Order</Link>
                 </Button>
@@ -292,11 +292,11 @@ async function LiveDashboardContent() {
                   <div className="min-w-0">
                     <Link
                       href={`/orders/${order.id}`}
-                      className="font-mono text-xs font-bold text-sky-800 hover:underline"
+                      className="font-mono text-xs font-bold text-[#6B0F2D] hover:underline"
                     >
                       {order.orderNumber}
                     </Link>
-                    <p className="truncate text-xs font-medium text-slate-800">
+                    <p className="truncate text-xs font-medium text-[#1F1F1F]">
                       {order.patientNameSnapshot} · {order.tests.length} test(s)
                     </p>
                   </div>
