@@ -1,14 +1,21 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Plus, ReceiptIndianRupee, Trash2 } from "lucide-react";
+import {
+  FlaskConical,
+  Loader2,
+  Plus,
+  ReceiptIndianRupee,
+  Trash2,
+  Wallet,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -17,7 +24,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { PatientSearchSelect } from "@/components/modules/patients/PatientSearchSelect";
 import { formatInrFromPaise, rupeesToPaise } from "@/lib/utils/currency";
-import { getTodayIstDateString } from "@/lib/utils/date";
+import { formatDisplayDate, getTodayIstDateString } from "@/lib/utils/date";
 import type {
   InvoiceDTO,
   PatientDTO,
@@ -29,6 +36,11 @@ interface EditableLine {
   description: string;
   amountRupees: string;
 }
+
+type InvoiceMode = "order" | "manual";
+
+const fieldInputClass =
+  "h-11 rounded-xl border border-[#6B0F2D]/15 bg-[#FDF8FA]/80 px-3.5 text-sm text-[#1F1F1F] placeholder:text-[#6B7280]/75 focus-visible:border-[#D6336C]/45 focus-visible:ring-[#D6336C]/25";
 
 export function CreateInvoiceDialog({
   open,
@@ -43,8 +55,15 @@ export function CreateInvoiceDialog({
   linkedOrder?: TestOrderDTO | null;
   onCreated: (invoice: InvoiceDTO) => void;
 }) {
+  const [mode, setMode] = React.useState<InvoiceMode>(
+    linkedOrder ? "order" : "manual"
+  );
   const [selectedPatient, setSelectedPatient] =
     React.useState<PatientDTO | null>(defaultPatient);
+  const [patientOrders, setPatientOrders] = React.useState<TestOrderDTO[]>([]);
+  const [selectedOrder, setSelectedOrder] = React.useState<TestOrderDTO | null>(
+    linkedOrder
+  );
   const [invoiceDate, setInvoiceDate] = React.useState(getTodayIstDateString);
   const [lines, setLines] = React.useState<EditableLine[]>(() =>
     linkedOrder && linkedOrder.tests.length > 0
@@ -61,6 +80,28 @@ export function CreateInvoiceDialog({
   const [payMethod, setPayMethod] = React.useState<PaymentMethod>("cash");
   const [upiReference, setUpiReference] = React.useState("");
   const [submitting, setSubmitting] = React.useState(false);
+
+  React.useEffect(() => {
+    if (!open || mode !== "order" || !selectedPatient || linkedOrder) {
+      return;
+    }
+
+    const controller = new AbortController();
+    fetch(`/api/orders?patientId=${encodeURIComponent(selectedPatient.id)}`, {
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: { orders?: TestOrderDTO[] } | null) => {
+        if (data?.orders) {
+          setPatientOrders(data.orders);
+        }
+      })
+      .catch(() => {
+        // Ignore abort
+      });
+
+    return () => controller.abort();
+  }, [open, mode, selectedPatient, linkedOrder]);
 
   const { subtotalPaise, discountPaise, netPaise, parseError } =
     React.useMemo(() => {
@@ -92,7 +133,10 @@ export function CreateInvoiceDialog({
 
   function handleOpenChange(nextOpen: boolean) {
     if (!nextOpen) {
+      setMode(linkedOrder ? "order" : "manual");
       setSelectedPatient(defaultPatient);
+      setSelectedOrder(linkedOrder);
+      setPatientOrders([]);
       setInvoiceDate(getTodayIstDateString());
       setLines(
         linkedOrder && linkedOrder.tests.length > 0
@@ -110,6 +154,38 @@ export function CreateInvoiceDialog({
       setUpiReference("");
     }
     onOpenChange(nextOpen);
+  }
+
+  function handleSelectPatient(patient: PatientDTO | null) {
+    setSelectedPatient(patient);
+    setSelectedOrder(null);
+    setPatientOrders([]);
+  }
+
+  function handleSelectOrder(orderId: string) {
+    const found = patientOrders.find((o) => o.id === orderId) ?? null;
+    setSelectedOrder(found);
+    if (found && found.tests.length > 0) {
+      setLines(
+        found.tests.map((t) => ({
+          description: t.testName,
+          amountRupees: "",
+        }))
+      );
+    }
+  }
+
+  function handleSwitchMode(nextMode: InvoiceMode) {
+    if (linkedOrder) return;
+    setMode(nextMode);
+    if (nextMode === "manual") {
+      setSelectedOrder(null);
+      setLines((prev) =>
+        prev.length > 0
+          ? prev
+          : [{ description: "Blood Testing Charges", amountRupees: "" }]
+      );
+    }
   }
 
   function updateLine(idx: number, field: keyof EditableLine, val: string) {
@@ -185,6 +261,9 @@ export function CreateInvoiceDialog({
       };
     }
 
+    const effectiveOrderId =
+      mode === "order" ? (selectedOrder?.id ?? linkedOrder?.id ?? null) : null;
+
     setSubmitting(true);
     try {
       const res = await fetch("/api/billing/invoices", {
@@ -192,7 +271,7 @@ export function CreateInvoiceDialog({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           patientId: selectedPatient.id,
-          orderId: linkedOrder?.id ?? null,
+          orderId: effectiveOrderId,
           invoiceDate,
           lineItems,
           discountPaise,
@@ -223,68 +302,165 @@ export function CreateInvoiceDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-2xl border-white/85 bg-white/92 backdrop-blur-2xl sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-[#1F1F1F]">
-            <ReceiptIndianRupee className="size-5 text-[#D6336C]" />
-            Create Manual Invoice
-          </DialogTitle>
-          <DialogDescription className="text-[#6B7280]">
-            Enter custom line items or a single total in ₹. All amounts are
-            stored safely as exact integer paise.
-          </DialogDescription>
+      <DialogContent
+        showCloseButton={false}
+        className="max-h-[92vh] overflow-y-auto rounded-3xl border border-white/85 bg-white/95 p-6 shadow-2xl backdrop-blur-2xl sm:max-w-xl sm:p-7"
+      >
+        <DialogHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
+          <div className="flex items-start gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#F8D7DD] text-[#6B0F2D]">
+              <ReceiptIndianRupee className="size-5" />
+            </div>
+            <div className="space-y-1 text-left">
+              <DialogTitle className="text-xl font-semibold tracking-tight text-[#1F1F1F]">
+                Manual Billing
+              </DialogTitle>
+              <DialogDescription className="text-xs text-[#6B7280]">
+                Generate a custom bill or pre-fill items from a test order.
+              </DialogDescription>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleOpenChange(false)}
+            aria-label="Close modal"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#6B0F2D]/10 bg-[#F8D7DD]/45 text-[#1F1F1F] transition hover:bg-[#F8D7DD]/80"
+          >
+            <X className="size-4" />
+          </button>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label>Patient</Label>
-            <PatientSearchSelect
-              selectedPatient={selectedPatient}
-              onSelect={setSelectedPatient}
+        <form onSubmit={handleSubmit} className="mt-2 space-y-5">
+          {/* Mode Switcher */}
+          <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#6B0F2D]/10 bg-[#FDF8FA] p-1">
+            <button
+              type="button"
               disabled={Boolean(linkedOrder)}
-            />
+              onClick={() => handleSwitchMode("order")}
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
+                mode === "order"
+                  ? "bg-white text-[#6B0F2D] shadow-sm ring-1 ring-[#F8D7DD]"
+                  : "text-[#6B7280] hover:text-[#1F1F1F]"
+              }`}
+            >
+              <FlaskConical
+                className={`size-3.5 ${
+                  mode === "order" ? "text-[#D6336C]" : "text-[#6B7280]"
+                }`}
+              />
+              From Test Order
+            </button>
+            <button
+              type="button"
+              disabled={Boolean(linkedOrder)}
+              onClick={() => handleSwitchMode("manual")}
+              className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
+                mode === "manual"
+                  ? "bg-white text-[#6B0F2D] shadow-sm ring-1 ring-[#F8D7DD]"
+                  : "text-[#6B7280] hover:text-[#1F1F1F]"
+              }`}
+            >
+              <Plus
+                className={`size-3.5 ${
+                  mode === "manual" ? "text-[#D6336C]" : "text-[#6B7280]"
+                }`}
+              />
+              Manual
+            </button>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          {/* Patient & Order / Date */}
+          <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="inv-date">Invoice Date</Label>
-              <Input
-                id="inv-date"
-                type="date"
-                value={invoiceDate}
-                onChange={(e) => setInvoiceDate(e.target.value)}
-                className="h-10 rounded-xl bg-white"
+              <Label className="text-[11px] font-semibold tracking-wider text-[#6B7280] uppercase">
+                Patient
+              </Label>
+              <PatientSearchSelect
+                selectedPatient={selectedPatient}
+                onSelect={handleSelectPatient}
+                disabled={Boolean(linkedOrder)}
               />
             </div>
-            {linkedOrder ? (
-              <div className="space-y-1.5">
-                <Label>Linked Order</Label>
-                <div className="flex h-10 items-center rounded-xl border border-[#F8D7DD] bg-[#F8D7DD]/45 px-3 font-mono text-xs font-semibold text-[#6B0F2D]">
-                  {linkedOrder.orderNumber}
+
+            {mode === "order" ? (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="inv-order"
+                    className="text-[11px] font-semibold tracking-wider text-[#6B7280] uppercase"
+                  >
+                    Test Order
+                  </Label>
+                  {linkedOrder ? (
+                    <div className="flex h-11 items-center rounded-xl border border-[#F8D7DD] bg-[#F8D7DD]/45 px-3.5 font-mono text-xs font-semibold text-[#6B0F2D]">
+                      {linkedOrder.orderNumber}
+                    </div>
+                  ) : (
+                    <select
+                      id="inv-order"
+                      disabled={!selectedPatient || patientOrders.length === 0}
+                      value={selectedOrder?.id ?? ""}
+                      onChange={(e) => handleSelectOrder(e.target.value)}
+                      className="h-11 w-full rounded-xl border border-[#6B0F2D]/15 bg-[#FDF8FA]/80 px-3 text-xs font-medium text-[#1F1F1F] outline-none disabled:opacity-60"
+                    >
+                      <option value="">
+                        {!selectedPatient
+                          ? "Select patient first..."
+                          : patientOrders.length === 0
+                            ? "No orders found for patient"
+                            : "Select an order..."}
+                      </option>
+                      {patientOrders.map((ord) => (
+                        <option key={ord.id} value={ord.id}>
+                          {ord.orderNumber} ({ord.tests.length} tests ·{" "}
+                          {formatDisplayDate(ord.orderDate)})
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="inv-date"
+                    className="text-[11px] font-semibold tracking-wider text-[#6B7280] uppercase"
+                  >
+                    Invoice Date
+                  </Label>
+                  <Input
+                    id="inv-date"
+                    type="date"
+                    value={invoiceDate}
+                    onChange={(e) => setInvoiceDate(e.target.value)}
+                    className={fieldInputClass}
+                  />
                 </div>
               </div>
-            ) : null}
+            ) : (
+              <div className="space-y-1.5">
+                <Label
+                  htmlFor="inv-date"
+                  className="text-[11px] font-semibold tracking-wider text-[#6B7280] uppercase"
+                >
+                  Invoice Date
+                </Label>
+                <Input
+                  id="inv-date"
+                  type="date"
+                  value={invoiceDate}
+                  onChange={(e) => setInvoiceDate(e.target.value)}
+                  className={fieldInputClass}
+                />
+              </div>
+            )}
           </div>
 
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label>Billable Items</Label>
-              <Button
-                type="button"
-                size="xs"
-                variant="outline"
-                onClick={() =>
-                  setLines((prev) => [
-                    ...prev,
-                    { description: "", amountRupees: "" },
-                  ])
-                }
-                className="rounded-lg"
-              >
-                <Plus className="size-3.5" />
-                Add Item
-              </Button>
-            </div>
+          {/* Line Items */}
+          <div className="space-y-2.5">
+            <Label className="text-[11px] font-semibold tracking-wider text-[#6B7280] uppercase">
+              Line Items
+            </Label>
 
             <div className="space-y-2">
               {lines.map((line, idx) => (
@@ -295,10 +471,10 @@ export function CreateInvoiceDialog({
                     onChange={(e) =>
                       updateLine(idx, "description", e.target.value)
                     }
-                    className="h-9 flex-1 rounded-xl bg-white text-xs"
+                    className="h-11 flex-1 rounded-xl border border-[#6B0F2D]/15 bg-[#FDF8FA]/80 px-3.5 text-sm"
                   />
-                  <div className="relative w-32">
-                    <span className="pointer-events-none absolute top-2 left-2.5 text-xs text-[#6B7280]">
+                  <div className="relative w-32 shrink-0">
+                    <span className="pointer-events-none absolute top-3 left-3 text-xs text-[#6B7280]">
                       ₹
                     </span>
                     <Input
@@ -309,7 +485,7 @@ export function CreateInvoiceDialog({
                       onChange={(e) =>
                         updateLine(idx, "amountRupees", e.target.value)
                       }
-                      className="h-9 rounded-xl bg-white pl-6 text-right font-mono text-xs"
+                      className="h-11 rounded-xl border border-[#6B0F2D]/15 bg-[#FDF8FA]/80 pl-6 text-right font-mono text-sm font-semibold"
                     />
                   </div>
                   {lines.length > 1 ? (
@@ -317,22 +493,59 @@ export function CreateInvoiceDialog({
                       type="button"
                       size="icon-sm"
                       variant="ghost"
+                      aria-label="Remove item"
                       onClick={() =>
                         setLines((prev) => prev.filter((_, i) => i !== idx))
                       }
-                      className="text-rose-600"
+                      className="size-8 shrink-0 rounded-full text-rose-600 hover:bg-rose-50"
                     >
-                      <Trash2 className="size-3.5" />
+                      <Trash2 className="size-4" />
                     </Button>
                   ) : null}
                 </div>
               ))}
             </div>
+
+            <button
+              type="button"
+              onClick={() =>
+                setLines((prev) => [
+                  ...prev,
+                  { description: "", amountRupees: "" },
+                ])
+              }
+              className="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl border border-[#F8D7DD] bg-[#F8D7DD]/35 text-xs font-semibold text-[#6B0F2D] transition hover:bg-[#F8D7DD]/65"
+            >
+              <Plus className="size-3.5" />
+              Add Another Service
+            </button>
           </div>
 
-          <div className="grid gap-3 rounded-xl border border-[#6B7280]/15 bg-[#E8E6FA]/35 p-3.5 sm:grid-cols-2">
+          {/* Notes */}
+          <div className="space-y-1.5">
+            <Label
+              htmlFor="inv-notes"
+              className="text-[11px] font-semibold tracking-wider text-[#6B7280] uppercase"
+            >
+              Notes (Optional)
+            </Label>
+            <Textarea
+              id="inv-notes"
+              rows={2}
+              placeholder="Any internal notes for this invoice..."
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              className="rounded-xl border border-[#6B0F2D]/15 bg-[#FDF8FA]/80 px-3.5 py-2.5 text-sm"
+            />
+          </div>
+
+          {/* Summary Box + Prominent Final Amount Banner */}
+          <div className="space-y-4 rounded-2xl border border-[#6B0F2D]/10 bg-[#FDF8FA]/80 p-4">
             <div className="space-y-1.5">
-              <Label htmlFor="inv-discount" className="text-xs">
+              <Label
+                htmlFor="inv-discount"
+                className="text-[11px] font-semibold tracking-wider text-[#6B7280] uppercase"
+              >
                 Discount (₹)
               </Label>
               <Input
@@ -341,34 +554,43 @@ export function CreateInvoiceDialog({
                 inputMode="decimal"
                 value={discountRupees}
                 onChange={(e) => setDiscountRupees(e.target.value)}
-                className="h-9 rounded-lg bg-white font-mono text-xs"
+                className="h-10 rounded-xl border border-[#6B0F2D]/15 bg-white font-mono text-sm"
               />
             </div>
 
-            <div className="space-y-1 text-right text-xs">
-              <p className="text-[#6B7280]">
-                Subtotal:{" "}
+            <div className="space-y-1.5 border-t border-[#6B0F2D]/10 pt-3 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[#6B7280]">
+                  Subtotal ({lines.length}{" "}
+                  {lines.length === 1 ? "item" : "items"})
+                </span>
                 <span className="font-mono font-semibold text-[#1F1F1F]">
                   {formatInrFromPaise(subtotalPaise)}
                 </span>
-              </p>
-              <p className="text-[#6B7280]">
-                Discount:{" "}
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-[#6B7280]">Discount</span>
                 <span className="font-mono text-[#6B7280]">
                   - {formatInrFromPaise(discountPaise)}
                 </span>
-              </p>
-              <p className="text-sm font-bold text-[#6B0F2D]">
-                Net Payable:{" "}
-                <span className="font-mono">
-                  {formatInrFromPaise(netPaise)}
-                </span>
-              </p>
+              </div>
+            </div>
+
+            <div className="brand-gradient-btn flex items-center justify-between rounded-2xl px-4 py-3.5 text-white shadow-md">
+              <span className="text-sm font-semibold">Final Amount</span>
+              <span className="font-mono text-xl font-bold tabular-nums">
+                {formatInrFromPaise(netPaise)}
+              </span>
             </div>
           </div>
 
-          <div className="space-y-2 rounded-xl border border-emerald-200/80 bg-emerald-50/55 p-3.5">
-            <label className="flex cursor-pointer items-center gap-2 text-xs font-semibold text-emerald-950">
+          {/* Record Payment Received Today (Optional) */}
+          <div className="space-y-3 rounded-2xl border border-[#6B0F2D]/10 bg-white/80 p-4">
+            <label className="flex cursor-pointer items-center justify-between gap-2">
+              <span className="flex items-center gap-2 text-xs font-semibold text-[#1F1F1F]">
+                <Wallet className="size-4 text-emerald-600" />
+                Record Payment Received Today (Optional)
+              </span>
               <input
                 type="checkbox"
                 checked={recordInitialPayment}
@@ -378,45 +600,58 @@ export function CreateInvoiceDialog({
                     setPayAmountRupees((netPaise / 100).toFixed(2));
                   }
                 }}
-                className="size-3.5 accent-emerald-600"
+                className="size-4 rounded accent-[#D6336C]"
               />
-              Record payment right now (full or partial)
             </label>
 
             {recordInitialPayment ? (
-              <div className="grid gap-2.5 pt-1 sm:grid-cols-3">
-                <div className="space-y-1">
-                  <Label className="text-[11px]">Amount (₹)</Label>
+              <div className="grid gap-3 border-t border-[#6B0F2D]/10 pt-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] font-semibold tracking-wider text-[#6B7280] uppercase">
+                    Amount Paid Today (₹)
+                  </Label>
                   <Input
                     type="text"
                     inputMode="decimal"
                     placeholder={(netPaise / 100).toFixed(2)}
                     value={payAmountRupees}
                     onChange={(e) => setPayAmountRupees(e.target.value)}
-                    className="h-9 rounded-lg bg-white font-mono text-xs"
+                    className="h-10 rounded-xl border border-[#6B0F2D]/15 bg-[#FDF8FA]/80 font-mono text-sm font-semibold"
                   />
                 </div>
-                <div className="space-y-1">
-                  <Label className="text-[11px]">Method</Label>
-                  <select
-                    value={payMethod}
-                    onChange={(e) =>
-                      setPayMethod(e.target.value as PaymentMethod)
-                    }
-                    className="h-9 w-full rounded-lg border border-[#6B7280]/20 bg-white px-2 text-xs text-[#1F1F1F]"
-                  >
-                    <option value="cash">Cash</option>
-                    <option value="upi">UPI</option>
-                  </select>
+
+                <div className="space-y-1.5">
+                  <Label className="text-[11px] font-semibold tracking-wider text-[#6B7280] uppercase">
+                    Payment Method
+                  </Label>
+                  <div className="grid grid-cols-2 gap-1 rounded-xl border border-[#6B0F2D]/10 bg-[#FDF8FA] p-1">
+                    {(["cash", "upi"] as const).map((m) => (
+                      <button
+                        key={m}
+                        type="button"
+                        onClick={() => setPayMethod(m)}
+                        className={`rounded-lg py-1.5 text-xs font-semibold uppercase transition ${
+                          payMethod === m
+                            ? "bg-white text-[#6B0F2D] shadow-xs ring-1 ring-[#F8D7DD]"
+                            : "text-[#6B7280] hover:text-[#1F1F1F]"
+                        }`}
+                      >
+                        {m}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+
                 {payMethod === "upi" ? (
-                  <div className="space-y-1">
-                    <Label className="text-[11px]">UPI Ref (Opt.)</Label>
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label className="text-[11px] font-semibold tracking-wider text-[#6B7280] uppercase">
+                      UPI Ref / UTR Number (Optional)
+                    </Label>
                     <Input
-                      placeholder="UTR / Ref #"
+                      placeholder="e.g., UPI Ref Id / UTR"
                       value={upiReference}
                       onChange={(e) => setUpiReference(e.target.value)}
-                      className="h-9 rounded-lg bg-white text-xs"
+                      className="h-10 rounded-xl border border-[#6B0F2D]/15 bg-[#FDF8FA]/80 text-xs"
                     />
                   </div>
                 ) : null}
@@ -424,44 +659,30 @@ export function CreateInvoiceDialog({
             ) : null}
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="inv-notes" className="text-xs">
-              Notes (Optional)
-            </Label>
-            <Textarea
-              id="inv-notes"
-              rows={2}
-              placeholder="Optional billing remarks"
-              value={notes}
-              onChange={(e) => setNotes(e.target.value)}
-              className="rounded-xl bg-white text-xs"
-            />
-          </div>
-
-          <DialogFooter className="gap-2 pt-2">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-[#6B0F2D]/10 pt-5 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"
               onClick={() => handleOpenChange(false)}
-              className="rounded-xl"
+              className="h-10 rounded-full border-[#6B0F2D]/15 bg-[#F8D7DD]/35 px-5 text-sm font-semibold text-[#1F1F1F] hover:bg-[#F8D7DD]/65"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={submitting}
-              className="brand-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn h-10 rounded-full border-0 px-6 text-sm font-semibold text-white shadow-md"
             >
               {submitting ? (
                 <>
                   <Loader2 className="size-4 animate-spin" />
-                  Creating...
+                  Generating...
                 </>
               ) : (
-                "Create Invoice"
+                "Generate Invoice"
               )}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
       </DialogContent>
     </Dialog>

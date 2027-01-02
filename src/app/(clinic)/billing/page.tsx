@@ -2,7 +2,10 @@ import { Suspense } from "react";
 import { GlassCard } from "@/components/glass/GlassCard";
 import { BillingListClient } from "@/components/modules/billing/BillingListClient";
 import { requireClinicContext } from "@/lib/auth/tenant-context";
-import { listInvoicesForClinic } from "@/lib/services/billing-service";
+import {
+  listInvoicesForClinic,
+  listPaymentsForClinic,
+} from "@/lib/services/billing-service";
 import { getTestOrderByIdForClinic } from "@/lib/services/order-service";
 import { getPatientByIdForClinic } from "@/lib/services/patient-service";
 import type { PatientDTO, TestOrderDTO } from "@/types/domain";
@@ -19,8 +22,9 @@ async function BillingLoader({
   const ctx = await requireClinicContext();
   const searchParams = await searchParamsPromise;
 
-  const [invoices, linkedOrder] = await Promise.all([
+  const [invoices, payments, linkedOrder] = await Promise.all([
     listInvoicesForClinic(ctx.clinicId),
+    listPaymentsForClinic(ctx.clinicId),
     searchParams.orderId
       ? getTestOrderByIdForClinic(ctx.clinicId, searchParams.orderId).catch(
           () => null
@@ -37,9 +41,13 @@ async function BillingLoader({
     ).catch(() => null);
   }
 
+  const syncKey = `${invoices.length}-${payments.length}-${invoices[0]?.updatedAtIso ?? ""}-${payments[0]?.id ?? ""}`;
+
   return (
     <BillingListClient
+      key={syncKey}
       initialInvoices={invoices}
+      initialPayments={payments}
       prefillPatient={prefillPatient}
       linkedOrder={linkedOrder}
       openNewByDefault={

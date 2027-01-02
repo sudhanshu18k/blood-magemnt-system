@@ -377,7 +377,7 @@ export function DraftAndVerificationPanel({
               size="sm"
               disabled={generatingDraft || order.overallResultStatus === "pending"}
               onClick={handleGenerateDraft}
-              className="brand-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn h-9 rounded-full border-0 px-4 text-white"
             >
               {generatingDraft ? (
                 <>
@@ -395,7 +395,8 @@ export function DraftAndVerificationPanel({
 
           {order.overallResultStatus === "pending" ? (
             <p className="text-xs text-amber-800">
-              Enter and save test results above before generating a Draft PDF.
+              Enter and save test results in the Result Entry step before
+              generating a Draft PDF.
             </p>
           ) : null}
 
@@ -460,7 +461,7 @@ export function DraftAndVerificationPanel({
               size="sm"
               disabled={order.overallResultStatus === "pending"}
               onClick={() => setVerifyDialogOpen(true)}
-              className="rounded-xl border-0 bg-emerald-600 text-white hover:bg-emerald-700"
+              className="h-9 rounded-full border-0 bg-emerald-600 px-4 text-white hover:bg-emerald-700"
             >
               <Upload className="size-3.5" />
               {activeVerified

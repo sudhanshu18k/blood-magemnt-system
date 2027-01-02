@@ -1,14 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { Loader2, Wallet } from "lucide-react";
+import { Loader2, Wallet, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -18,6 +17,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { formatInrFromPaise, rupeesToPaise } from "@/lib/utils/currency";
 import { getTodayIstDateString } from "@/lib/utils/date";
 import type { InvoiceDTO, PaymentDTO, PaymentMethod } from "@/types/domain";
+
+const fieldInputClass =
+  "h-11 rounded-xl border border-[#6B0F2D]/15 bg-[#FDF8FA]/80 px-3.5 text-sm text-[#1F1F1F] placeholder:text-[#6B7280]/75 focus-visible:border-[#D6336C]/45 focus-visible:ring-[#D6336C]/25";
 
 export function RecordPaymentDialog({
   open,
@@ -113,108 +115,154 @@ export function RecordPaymentDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="rounded-2xl border-white/85 bg-white/92 backdrop-blur-2xl sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-[#1F1F1F]">
-            <Wallet className="size-5 text-emerald-600" />
-            Record Payment
-          </DialogTitle>
-          <DialogDescription className="text-[#6B7280]">
-            Invoice <span className="font-mono font-semibold">{invoice.invoiceNumber}</span>{" "}
-            · Balance due:{" "}
-            <span className="font-mono font-semibold text-[#D6336C]">
-              {formatInrFromPaise(invoice.balanceDuePaise)}
-            </span>
-          </DialogDescription>
+      <DialogContent
+        showCloseButton={false}
+        className="max-h-[90vh] overflow-y-auto rounded-3xl border border-white/85 bg-white/95 p-6 shadow-2xl backdrop-blur-2xl sm:max-w-md sm:p-7"
+      >
+        <DialogHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
+          <div className="flex items-start gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-100/85 text-emerald-700">
+              <Wallet className="size-5" />
+            </div>
+            <div className="space-y-1 text-left">
+              <DialogTitle className="text-xl font-semibold tracking-tight text-[#1F1F1F]">
+                Record Payment
+              </DialogTitle>
+              <DialogDescription className="text-xs text-[#6B7280]">
+                Invoice{" "}
+                <span className="font-mono font-semibold text-[#6B0F2D]">
+                  {invoice.invoiceNumber}
+                </span>{" "}
+                · Balance due:{" "}
+                <span className="font-mono font-semibold text-[#D6336C]">
+                  {formatInrFromPaise(invoice.balanceDuePaise)}
+                </span>
+              </DialogDescription>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleOpenChange(false)}
+            aria-label="Close modal"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#6B0F2D]/10 bg-[#F8D7DD]/45 text-[#1F1F1F] transition hover:bg-[#F8D7DD]/80"
+          >
+            <X className="size-4" />
+          </button>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="mt-2 space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="pay-amount">Payment Amount (₹)</Label>
+            <Label
+              htmlFor="pay-amount"
+              className="text-xs font-semibold text-[#1F1F1F]"
+            >
+              Payment Amount (₹)
+            </Label>
             <Input
               id="pay-amount"
               type="text"
               inputMode="decimal"
               value={amountRupees}
               onChange={(e) => setAmountRupees(e.target.value)}
-              className="h-10 rounded-xl bg-white font-mono text-sm font-semibold"
+              className={`${fieldInputClass} font-mono font-semibold`}
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setMethod("cash")}
-              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                method === "cash"
-                  ? "border-emerald-500 bg-emerald-50 text-emerald-900"
-                  : "border-[#6B7280]/20 bg-white text-[#6B7280]"
-              }`}
-            >
-              Cash
-            </button>
-            <button
-              type="button"
-              onClick={() => setMethod("upi")}
-              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
-                method === "upi"
-                  ? "border-[#6B0F2D] bg-[#F8D7DD]/65 text-[#6B0F2D]"
-                  : "border-[#6B7280]/20 bg-white text-[#6B7280]"
-              }`}
-            >
-              UPI
-            </button>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold text-[#1F1F1F]">
+              Payment Method
+            </Label>
+            <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#6B0F2D]/10 bg-[#FDF8FA] p-1">
+              <button
+                type="button"
+                onClick={() => setMethod("cash")}
+                className={`rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
+                  method === "cash"
+                    ? "bg-white text-emerald-700 shadow-sm ring-1 ring-emerald-200"
+                    : "text-[#6B7280] hover:text-[#1F1F1F]"
+                }`}
+              >
+                Cash
+              </button>
+              <button
+                type="button"
+                onClick={() => setMethod("upi")}
+                className={`rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
+                  method === "upi"
+                    ? "bg-white text-[#6B0F2D] shadow-sm ring-1 ring-[#F8D7DD]"
+                    : "text-[#6B7280] hover:text-[#1F1F1F]"
+                }`}
+              >
+                UPI
+              </button>
+            </div>
           </div>
 
           {method === "upi" ? (
             <div className="space-y-1.5">
-              <Label htmlFor="pay-upi-ref">UPI Reference / UTR (Optional)</Label>
+              <Label
+                htmlFor="pay-upi-ref"
+                className="text-xs font-semibold text-[#1F1F1F]"
+              >
+                UPI Reference / UTR (Optional)
+              </Label>
               <Input
                 id="pay-upi-ref"
                 placeholder="e.g., 402918293841"
                 value={upiReference}
                 onChange={(e) => setUpiReference(e.target.value)}
-                className="h-10 rounded-xl bg-white text-xs"
+                className={fieldInputClass}
               />
             </div>
           ) : null}
 
           <div className="space-y-1.5">
-            <Label htmlFor="pay-date">Payment Date</Label>
+            <Label
+              htmlFor="pay-date"
+              className="text-xs font-semibold text-[#1F1F1F]"
+            >
+              Payment Date
+            </Label>
             <Input
               id="pay-date"
               type="date"
               value={paymentDate}
               onChange={(e) => setPaymentDate(e.target.value)}
-              className="h-10 rounded-xl bg-white"
+              className={fieldInputClass}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="pay-notes">Notes (Optional)</Label>
+            <Label
+              htmlFor="pay-notes"
+              className="text-xs font-semibold text-[#1F1F1F]"
+            >
+              Notes (Optional)
+            </Label>
             <Textarea
               id="pay-notes"
               rows={2}
               placeholder="Optional payment note"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="rounded-xl bg-white text-xs"
+              className="rounded-xl border border-[#6B0F2D]/15 bg-[#FDF8FA]/80 px-3.5 py-2.5 text-sm"
             />
           </div>
 
-          <DialogFooter className="gap-2 pt-2">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-[#6B0F2D]/10 pt-5 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"
               onClick={() => handleOpenChange(false)}
-              className="rounded-xl"
+              className="h-10 rounded-full border-[#6B0F2D]/15 bg-[#F8D7DD]/35 px-5 text-sm font-semibold text-[#1F1F1F] hover:bg-[#F8D7DD]/65"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={submitting}
-              className="h-10 rounded-xl border-0 bg-emerald-600 px-5 text-white hover:bg-emerald-700"
+              className="h-10 rounded-full border-0 bg-emerald-600 px-6 text-sm font-semibold text-white shadow-md hover:bg-emerald-700"
             >
               {submitting ? (
                 <>
@@ -225,7 +273,7 @@ export function RecordPaymentDialog({
                 "Record Payment"
               )}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
       </DialogContent>
     </Dialog>

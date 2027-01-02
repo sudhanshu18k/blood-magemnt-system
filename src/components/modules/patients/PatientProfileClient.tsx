@@ -3,43 +3,43 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm, useWatch } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  Activity,
+  AlertTriangle,
   ArrowLeft,
   CalendarClock,
+  Clock,
   Download,
   ExternalLink,
+  FileCheck2,
   FileText,
   FlaskConical,
-  Loader2,
+  MapPin,
   MessageCircle,
+  Pencil,
+  Phone,
   PhoneOff,
+  Pill,
   Printer,
   ReceiptIndianRupee,
-  Save,
   Stethoscope,
   Wallet,
 } from "lucide-react";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Textarea } from "@/components/ui/textarea";
 import { EmptyState } from "@/components/glass/EmptyState";
 import { GlassCard } from "@/components/glass/GlassCard";
-import { PageHeader } from "@/components/glass/PageHeader";
 import { StatusPill } from "@/components/glass/StatusPill";
-import { formatInrFromPaise } from "@/lib/utils/currency";
-import { formatDisplayDate, formatDisplayTime } from "@/lib/utils/date";
-import { formatIndianMobile } from "@/lib/utils/phone";
-import {
-  patientClinicalUpdateSchema,
-  type PatientClinicalUpdateValues,
-} from "@/lib/validation/patient";
 import { RecordPaymentDialog } from "@/components/modules/billing/RecordPaymentDialog";
+import { EditPatientProfileDialog } from "@/components/modules/patients/EditPatientProfileDialog";
 import { WhatsAppShareDialog } from "@/components/modules/reports/WhatsAppShareDialog";
+import { formatInrFromPaise } from "@/lib/utils/currency";
+import {
+  formatDisplayDate,
+  formatDisplayTime,
+  getTodayIstDateString,
+} from "@/lib/utils/date";
+import { formatIndianMobile } from "@/lib/utils/phone";
 import type {
   AppointmentDTO,
   InvoiceDTO,
@@ -48,6 +48,87 @@ import type {
   ReportDTO,
   TestOrderDTO,
 } from "@/types/domain";
+
+function getInitials(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "P";
+  if (parts.length === 1) return parts[0].slice(0, 1).toUpperCase();
+  return `${parts[0].slice(0, 1)}${parts[parts.length - 1].slice(0, 1)}`.toUpperCase();
+}
+
+function VerifiedReportRow({
+  report,
+  onShare,
+}: {
+  report: ReportDTO;
+  onShare: (rep: ReportDTO) => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-200/80 bg-white/80 p-3.5">
+      <div className="min-w-0">
+        <p className="truncate font-mono text-xs font-semibold text-[#1F1F1F] sm:text-sm">
+          {report.orderNumberSnapshot} · {report.fileName}
+        </p>
+        {report.verification ? (
+          <p className="mt-0.5 text-xs text-[#6B7280]">
+            Verified by {report.verification.reviewerName} (
+            {report.verification.reviewerQualification}) on{" "}
+            {report.verification.verifiedDate}
+          </p>
+        ) : null}
+      </div>
+      <div className="flex flex-wrap gap-2">
+        <Button
+          asChild
+          size="xs"
+          variant="outline"
+          className="h-8 rounded-full border-[#6B0F2D]/15 bg-white px-3 text-xs"
+        >
+          <a
+            href={`/api/reports/${report.id}/download?disposition=inline`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <ExternalLink className="size-3" />
+            Preview
+          </a>
+        </Button>
+        <Button
+          asChild
+          size="xs"
+          variant="outline"
+          className="h-8 rounded-full border-[#6B0F2D]/15 bg-white px-3 text-xs"
+        >
+          <a href={`/api/reports/${report.id}/download`}>
+            <Download className="size-3" />
+            Download
+          </a>
+        </Button>
+        <Button
+          type="button"
+          size="xs"
+          onClick={() => onShare(report)}
+          className="h-8 rounded-full border-0 bg-emerald-600 px-3 text-xs text-white hover:bg-emerald-700"
+        >
+          <MessageCircle className="size-3" />
+          WhatsApp
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+interface TimelineEntry {
+  id: string;
+  sortKey: string;
+  kind: "order" | "appointment";
+  title: string;
+  subtitle: string;
+  dateLabel: string;
+  status: string;
+  href: string;
+  actionLabel: string;
+}
 
 export function PatientProfileClient({
   initialPatient,
@@ -67,374 +148,541 @@ export function PatientProfileClient({
   const router = useRouter();
   const [patient, setPatient] = React.useState(initialPatient);
   const [activeTab, setActiveTab] = React.useState("overview");
-  const [saving, setSaving] = React.useState(false);
+  const [editOpen, setEditOpen] = React.useState(false);
   const [shareReport, setShareReport] = React.useState<ReportDTO | null>(null);
   const [payingInvoice, setPayingInvoice] = React.useState<InvoiceDTO | null>(
     null
   );
 
-  const {
-    register,
-    handleSubmit,
-    control,
-    setValue,
-    formState: { errors, isDirty },
-  } = useForm<PatientClinicalUpdateValues>({
-    resolver: zodResolver(patientClinicalUpdateSchema),
-    defaultValues: {
-      fullName: initialPatient.fullName,
-      hasMobile: initialPatient.hasMobile,
-      mobile: initialPatient.mobileNormalized ?? initialPatient.mobileRaw ?? "",
-      dateOfBirth: initialPatient.dateOfBirth ?? "",
-      ageYears:
-        initialPatient.ageYears !== null
-          ? String(initialPatient.ageYears)
-          : "",
-      gender: initialPatient.gender ?? "",
-      address: initialPatient.address ?? "",
-      referringDoctor: initialPatient.referringDoctor ?? "",
-      allergies: initialPatient.allergies ?? "",
-      currentMedications: initialPatient.currentMedications ?? "",
-      medicalNotes: initialPatient.medicalNotes ?? "",
-    },
-  });
-
-  const hasMobile = useWatch({ control, name: "hasMobile" });
-
-  async function onSave(values: PatientClinicalUpdateValues) {
-    setSaving(true);
-    try {
-      const res = await fetch(`/api/patients/${patient.id}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(values),
-      });
-
-      const data = (await res.json()) as {
-        patient?: PatientDTO;
-        error?: { message?: string };
-      };
-
-      if (!res.ok || !data.patient) {
-        toast.error(data.error?.message ?? "Failed to update patient profile.");
-        return;
-      }
-
-      setPatient(data.patient);
-      toast.success("Patient profile & clinical notes saved.");
-      router.refresh();
-    } catch {
-      toast.error("Network error while updating patient profile.");
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  const verifiedReports = reports.filter(
-    (r) => r.kind === "verified" && r.status === "verified"
+  const verifiedReports = React.useMemo(
+    () =>
+      reports.filter((r) => r.kind === "verified" && r.status === "verified"),
+    [reports]
   );
+
+  const activeInvoices = React.useMemo(
+    () => invoices.filter((inv) => inv.status !== "void"),
+    [invoices]
+  );
+
+  const totalBilledPaise = React.useMemo(
+    () => activeInvoices.reduce((acc, inv) => acc + inv.netAmountPaise, 0),
+    [activeInvoices]
+  );
+
+  const totalPaidPaise = React.useMemo(
+    () => payments.reduce((acc, pay) => acc + pay.amountPaise, 0),
+    [payments]
+  );
+
+  const timelineItems = React.useMemo<TimelineEntry[]>(() => {
+    const orderEntries: TimelineEntry[] = orders.map((order) => ({
+      id: `ord-${order.id}`,
+      sortKey: order.orderedAtIso,
+      kind: "order",
+      title: `${order.orderNumber} — ${order.tests.map((t) => t.testName).join(", ") || "Diagnostic Order"}`,
+      subtitle: `${order.tests.length} test(s) · Sample: ${order.overallSampleStatus}`,
+      dateLabel: formatDisplayDate(order.orderDate),
+      status: order.overallVerificationStatus,
+      href: `/orders/${order.id}`,
+      actionLabel: "Open Order",
+    }));
+
+    const apptEntries: TimelineEntry[] = appointments.map((appt) => ({
+      id: `appt-${appt.id}`,
+      sortKey: appt.scheduledAtIso,
+      kind: "appointment",
+      title:
+        appt.visitType === "walk_in"
+          ? "Walk-in Clinic Visit"
+          : "Scheduled Appointment",
+      subtitle: appt.notes || `${formatDisplayTime(appt.scheduledTime)} slot`,
+      dateLabel: `${formatDisplayDate(appt.scheduledDate)} · ${formatDisplayTime(appt.scheduledTime)}`,
+      status: appt.status,
+      href: appt.convertedOrderId
+        ? `/orders/${appt.convertedOrderId}`
+        : `/orders/new?patientId=${patient.id}&appointmentId=${appt.id}`,
+      actionLabel: appt.convertedOrderId ? "View Order" : "Convert to Order",
+    }));
+
+    return [...orderEntries, ...apptEntries]
+      .sort((a, b) => b.sortKey.localeCompare(a.sortKey))
+      .slice(0, 6);
+  }, [appointments, orders, patient.id]);
+
+  const memberSinceLabel = formatDisplayDate(
+    getTodayIstDateString(new Date(patient.createdAtIso))
+  );
+
+  const kpiCards = [
+    {
+      label: "Appointments",
+      value: String(appointments.length),
+      hint: "Scheduled & walk-in visits",
+      icon: CalendarClock,
+      badgeBg: "bg-[#E8E6FA] text-[#6B0F2D]",
+    },
+    {
+      label: "Test Orders",
+      value: String(orders.length),
+      hint: "Blood panels & tests ordered",
+      icon: FlaskConical,
+      badgeBg: "bg-[#F8D7DD] text-[#6B0F2D]",
+    },
+    {
+      label: "Verified Reports",
+      value: String(verifiedReports.length),
+      hint: "Signed PDF reports ready",
+      icon: FileCheck2,
+      badgeBg: "bg-emerald-100/85 text-emerald-700",
+    },
+    {
+      label: "Outstanding Balance",
+      value: formatInrFromPaise(patient.totalOutstandingPaise),
+      hint: `Total billed: ${formatInrFromPaise(totalBilledPaise)}`,
+      icon: Wallet,
+      badgeBg: "bg-rose-100/85 text-[#D6336C]",
+      mono: true,
+    },
+  ];
+
+  const metaParts: string[] = [patient.patientCode];
+  if (patient.ageYears !== null) metaParts.push(`${patient.ageYears} yrs`);
+  if (patient.gender) {
+    metaParts.push(patient.gender.replaceAll("_", " "));
+  }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-2 text-xs font-medium text-[#6B7280]">
         <Link
           href="/patients"
-          className="inline-flex items-center gap-1 text-[#6B0F2D] hover:underline"
+          className="inline-flex items-center gap-1.5 font-semibold text-[#6B0F2D] hover:underline"
         >
           <ArrowLeft className="size-3.5" />
           Back to Patients
         </Link>
-        <span>/</span>
-        <span className="font-mono">{patient.patientCode}</span>
       </div>
 
-      <PageHeader
-        eyebrow={`Patient Profile · ${patient.patientCode}`}
-        title={patient.fullName}
-        description={
-          patient.hasMobile
-            ? `Mobile: ${formatIndianMobile(patient.mobileNormalized)}`
-            : "No mobile number on file"
-        }
-        actions={
-          <>
-            <Button
-              asChild
-              variant="outline"
-              className="h-10 rounded-xl border-white/85 bg-white/80 text-[#1F1F1F]"
-            >
-              <Link href={`/appointments?patientId=${patient.id}&new=1`}>
-                <CalendarClock className="size-4 text-[#D6336C]" />
-                Schedule Appointment
-              </Link>
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setActiveTab("reports")}
-              className="h-10 rounded-xl border-white/85 bg-white/80 text-[#1F1F1F]"
-            >
-              <FileText className="size-4 text-[#6B0F2D]" />
-              View Reports
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                const openInv = invoices.find(
-                  (i) => i.balanceDuePaise > 0 && i.status !== "void"
-                );
-                if (openInv) {
-                  setPayingInvoice(openInv);
-                } else {
-                  setActiveTab("billing");
-                }
-              }}
-              className="h-10 rounded-xl border-white/85 bg-white/80 text-[#1F1F1F]"
-            >
-              <ReceiptIndianRupee className="size-4 text-emerald-700" />
-              Record Payment
-            </Button>
-            <Button
-              asChild
-              className="brand-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
-            >
-              <Link href={`/orders/new?patientId=${patient.id}`}>
-                <FlaskConical className="size-4" />
-                Create Test Order
-              </Link>
-            </Button>
-          </>
-        }
-      />
+      {/* Profile Hero Card */}
+      <GlassCard className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 items-start gap-4 sm:items-center">
+          <div
+            aria-hidden="true"
+            className="brand-gradient-btn flex size-14 shrink-0 items-center justify-center rounded-2xl text-xl font-bold text-white shadow-md sm:size-16"
+          >
+            {getInitials(patient.fullName)}
+          </div>
 
-      {/* Summary Strip */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs font-medium text-[#6B7280]">Contact</p>
-          <p className="mt-1 font-mono text-sm font-semibold text-[#1F1F1F]">
-            {patient.hasMobile ? (
-              formatIndianMobile(patient.mobileNormalized)
-            ) : (
-              <span className="inline-flex items-center gap-1 text-[#6B7280]">
-                <PhoneOff className="size-3.5" /> No mobile
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="truncate text-2xl font-semibold tracking-tight text-[#1F1F1F]">
+                {patient.fullName}
+              </h1>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#F8D7DD] bg-[#F8D7DD]/65 px-2.5 py-0.5 text-xs font-semibold text-[#6B0F2D] capitalize">
+                <span className="size-1.5 rounded-full bg-[#D6336C]" />
+                {metaParts.join(" · ")}
               </span>
-            )}
-          </p>
-        </GlassCard>
-        <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs font-medium text-[#6B7280]">Test Orders</p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-[#1F1F1F]">
-            {orders.length}
-          </p>
-        </GlassCard>
-        <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs font-medium text-[#6B7280]">Appointments</p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-[#1F1F1F]">
-            {appointments.length}
-          </p>
-        </GlassCard>
-        <GlassCard variant="subtle" padding="sm">
-          <p className="text-xs font-medium text-[#6B7280]">
-            Outstanding Balance
-          </p>
-          <p className="mt-1 font-mono text-lg font-bold tabular-nums text-[#1F1F1F]">
-            {formatInrFromPaise(patient.totalOutstandingPaise)}
-          </p>
-        </GlassCard>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[#6B7280]">
+              <span className="inline-flex items-center gap-1.5">
+                {patient.hasMobile ? (
+                  <>
+                    <Phone className="size-3.5 text-[#D6336C]" />
+                    <span className="font-mono font-medium text-[#1F1F1F]">
+                      {formatIndianMobile(patient.mobileNormalized)}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <PhoneOff className="size-3.5" />
+                    No mobile on file
+                  </>
+                )}
+              </span>
+
+              <span className="inline-flex items-center gap-1.5">
+                <Clock className="size-3.5" />
+                Patient since {memberSinceLabel}
+              </span>
+
+              {patient.referringDoctor ? (
+                <span className="inline-flex items-center gap-1.5">
+                  <Stethoscope className="size-3.5 text-[#6B0F2D]" />
+                  {patient.referringDoctor}
+                </span>
+              ) : null}
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Actions */}
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            asChild
+            variant="outline"
+            className="h-9 rounded-full border-[#6B0F2D]/15 bg-white/85 px-3.5 text-xs font-semibold text-[#1F1F1F] hover:bg-[#F8D7DD]/40"
+          >
+            <Link href={`/appointments?patientId=${patient.id}&new=1`}>
+              <CalendarClock className="size-3.5 text-[#D6336C]" />
+              Schedule Appointment
+            </Link>
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setActiveTab("reports")}
+            className="h-9 rounded-full border-[#6B0F2D]/15 bg-white/85 px-3.5 text-xs font-semibold text-[#1F1F1F] hover:bg-[#F8D7DD]/40"
+          >
+            <FileText className="size-3.5 text-[#6B0F2D]" />
+            View Reports
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => {
+              const openInv = invoices.find(
+                (i) => i.balanceDuePaise > 0 && i.status !== "void"
+              );
+              if (openInv) {
+                setPayingInvoice(openInv);
+              } else {
+                setActiveTab("billing");
+              }
+            }}
+            className="h-9 rounded-full border-[#6B0F2D]/15 bg-white/85 px-3.5 text-xs font-semibold text-[#1F1F1F] hover:bg-[#F8D7DD]/40"
+          >
+            <ReceiptIndianRupee className="size-3.5 text-emerald-700" />
+            Record Payment
+          </Button>
+          <Button
+            asChild
+            className="brand-gradient-btn h-9 rounded-full border-0 px-4 text-xs font-semibold text-white shadow-sm"
+          >
+            <Link href={`/orders/new?patientId=${patient.id}`}>
+              <FlaskConical className="size-3.5" />
+              Create Test Order
+            </Link>
+          </Button>
+        </div>
+      </GlassCard>
+
+      {/* 4 KPI Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {kpiCards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <GlassCard key={card.label} padding="sm" className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold tracking-wider text-[#6B7280] uppercase">
+                  {card.label}
+                </p>
+                <p
+                  className={
+                    card.mono
+                      ? "mt-1.5 font-mono text-2xl font-bold tabular-nums text-[#1F1F1F]"
+                      : "mt-1.5 text-2xl font-bold tabular-nums text-[#1F1F1F]"
+                  }
+                >
+                  {card.value}
+                </p>
+                <p className="mt-1 truncate text-xs text-[#6B7280]">
+                  {card.hint}
+                </p>
+              </div>
+              <div
+                className={`flex size-10 shrink-0 items-center justify-center rounded-2xl ${card.badgeBg}`}
+              >
+                <Icon className="size-5" />
+              </div>
+            </GlassCard>
+          );
+        })}
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        <TabsList className="flex h-auto flex-wrap gap-1 rounded-2xl border border-white/80 bg-white/65 p-1.5 backdrop-blur-xl">
-          <TabsTrigger value="overview" className="rounded-xl">
-            Details &amp; Clinical Notes
+      {/* Navigation Pills + Content */}
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-5">
+        <TabsList className="flex h-auto flex-wrap gap-1.5 rounded-2xl border border-white/80 bg-white/70 p-1.5 backdrop-blur-xl">
+          <TabsTrigger value="overview" className="rounded-xl px-4 py-2 text-xs font-semibold">
+            Overview
           </TabsTrigger>
-          <TabsTrigger value="appointments" className="rounded-xl">
+          <TabsTrigger value="appointments" className="rounded-xl px-4 py-2 text-xs font-semibold">
             Appointments ({appointments.length})
           </TabsTrigger>
-          <TabsTrigger value="orders" className="rounded-xl">
+          <TabsTrigger value="orders" className="rounded-xl px-4 py-2 text-xs font-semibold">
             Test Orders &amp; Results ({orders.length})
           </TabsTrigger>
-          <TabsTrigger value="reports" className="rounded-xl">
+          <TabsTrigger value="reports" className="rounded-xl px-4 py-2 text-xs font-semibold">
             Verified Reports ({verifiedReports.length})
           </TabsTrigger>
-          <TabsTrigger value="billing" className="rounded-xl">
-            Invoices &amp; Payments
+          <TabsTrigger value="billing" className="rounded-xl px-4 py-2 text-xs font-semibold">
+            Invoices &amp; Payments ({invoices.length})
           </TabsTrigger>
         </TabsList>
 
+        {/* Overview Tab: Airy 2-Column Layout */}
         <TabsContent value="overview">
-          <GlassCard>
-            <form onSubmit={handleSubmit(onSave)} className="space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/75 pb-3">
-                <div className="flex items-center gap-2.5">
-                  <Stethoscope className="size-5 text-[#D6336C]" />
-                  <h2 className="text-base font-semibold text-[#1F1F1F]">
-                    Demographics &amp; Medical Background
-                  </h2>
-                </div>
-                <Button
-                  type="submit"
-                  disabled={saving || !isDirty}
-                  className="brand-gradient-btn h-9 rounded-xl border-0 px-4 text-white"
-                >
-                  {saving ? (
-                    <>
-                      <Loader2 className="size-4 animate-spin" />
-                      Saving...
-                    </>
-                  ) : (
-                    <>
-                      <Save className="size-4" />
-                      Save Profile
-                    </>
-                  )}
-                </Button>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="pf-name">Full Name</Label>
-                  <Input
-                    id="pf-name"
-                    className="h-10 rounded-xl bg-white/80"
-                    {...register("fullName")}
-                  />
-                  {errors.fullName ? (
-                    <p className="text-xs text-rose-600">
-                      {errors.fullName.message}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="pf-mobile">Mobile Number</Label>
-                    <label className="flex cursor-pointer items-center gap-1.5 text-xs text-[#6B7280]">
-                      <input
-                        type="checkbox"
-                        checked={!hasMobile}
-                        onChange={(e) => {
-                          setValue("hasMobile", !e.target.checked, {
-                            shouldDirty: true,
-                            shouldValidate: true,
-                          });
-                          if (e.target.checked) {
-                            setValue("mobile", "", { shouldDirty: true });
-                          }
-                        }}
-                        className="size-3.5 accent-[#D6336C]"
-                      />
-                      No mobile
-                    </label>
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Left Column: Clinical Info & Billing Summary */}
+            <div className="space-y-5 lg:col-span-5">
+              <GlassCard className="space-y-4">
+                <div className="flex items-center justify-between gap-2 border-b border-white/75 pb-3">
+                  <div className="flex items-center gap-2">
+                    <Stethoscope className="size-4 text-[#D6336C]" />
+                    <h2 className="text-base font-semibold text-[#1F1F1F]">
+                      Clinical &amp; Contact Notes
+                    </h2>
                   </div>
-                  <Input
-                    id="pf-mobile"
-                    disabled={!hasMobile}
-                    className="h-10 rounded-xl bg-white/80 disabled:opacity-60"
-                    {...register("mobile")}
-                  />
-                  {errors.mobile ? (
-                    <p className="text-xs text-rose-600">
-                      {errors.mobile.message}
-                    </p>
-                  ) : null}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="pf-doctor">Referring Doctor</Label>
-                  <Input
-                    id="pf-doctor"
-                    placeholder="Optional"
-                    className="h-10 rounded-xl bg-white/80"
-                    {...register("referringDoctor")}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="pf-dob">Date of Birth</Label>
-                  <Input
-                    id="pf-dob"
-                    type="date"
-                    className="h-10 rounded-xl bg-white/80"
-                    {...register("dateOfBirth")}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="pf-age">Age (Years)</Label>
-                  <Input
-                    id="pf-age"
-                    type="number"
-                    min={0}
-                    max={130}
-                    className="h-10 rounded-xl bg-white/80"
-                    {...register("ageYears")}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="pf-gender">Gender</Label>
-                  <select
-                    id="pf-gender"
-                    className="h-10 w-full rounded-xl border border-[#6B7280]/20 bg-white/80 px-3 text-sm text-[#1F1F1F]"
-                    {...register("gender")}
+                  <Button
+                    type="button"
+                    size="xs"
+                    variant="outline"
+                    onClick={() => setEditOpen(true)}
+                    className="rounded-full border-[#6B0F2D]/15 bg-white px-3 text-xs font-semibold text-[#6B0F2D]"
                   >
-                    <option value="">Not specified</option>
-                    <option value="male">Male</option>
-                    <option value="female">Female</option>
-                    <option value="other">Other</option>
-                    <option value="prefer_not_to_say">Prefer not to say</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="pf-address">Address</Label>
-                <Input
-                  id="pf-address"
-                  placeholder="Optional residential address"
-                  className="h-10 rounded-xl bg-white/80"
-                  {...register("address")}
-                />
-              </div>
-
-              <div className="grid gap-4 lg:grid-cols-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="pf-allergies">Allergies</Label>
-                  <Textarea
-                    id="pf-allergies"
-                    rows={3}
-                    placeholder="Known drug, latex, or adhesive allergies"
-                    className="rounded-xl bg-white/80"
-                    {...register("allergies")}
-                  />
+                    <Pencil className="size-3" />
+                    Edit
+                  </Button>
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="pf-meds">Current Medications</Label>
-                  <Textarea
-                    id="pf-meds"
-                    rows={3}
-                    placeholder="Anticoagulants, metformin, thyroid meds, etc."
-                    className="rounded-xl bg-white/80"
-                    {...register("currentMedications")}
-                  />
+                <div className="grid gap-3 text-xs sm:grid-cols-2">
+                  <div className="rounded-xl border border-white/85 bg-white/65 p-3">
+                    <p className="text-[11px] font-medium text-[#6B7280]">
+                      Date of Birth / Age
+                    </p>
+                    <p className="mt-0.5 font-semibold text-[#1F1F1F]">
+                      {patient.dateOfBirth
+                        ? formatDisplayDate(patient.dateOfBirth)
+                        : "—"}
+                      {patient.ageYears !== null
+                        ? ` (${patient.ageYears} yrs)`
+                        : ""}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-white/85 bg-white/65 p-3">
+                    <p className="text-[11px] font-medium text-[#6B7280]">
+                      Referring Doctor
+                    </p>
+                    <p className="mt-0.5 truncate font-semibold text-[#1F1F1F]">
+                      {patient.referringDoctor || "Self / Walk-in"}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="pf-notes">Relevant Medical Notes</Label>
-                  <Textarea
-                    id="pf-notes"
-                    rows={3}
-                    placeholder="Fasting status notes, fainting history, etc."
-                    className="rounded-xl bg-white/80"
-                    {...register("medicalNotes")}
-                  />
+                <div className="flex items-start gap-2.5 rounded-xl border border-white/85 bg-white/65 p-3 text-xs">
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-[#6B7280]" />
+                  <div>
+                    <p className="text-[11px] font-medium text-[#6B7280]">
+                      Address
+                    </p>
+                    <p className="mt-0.5 text-[#1F1F1F]">
+                      {patient.address || "No residential address recorded."}
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </form>
-          </GlassCard>
+
+                <div className="space-y-2.5">
+                  <div
+                    className={
+                      patient.allergies
+                        ? "rounded-xl border border-rose-200/90 bg-rose-50/75 p-3 text-xs"
+                        : "rounded-xl border border-white/85 bg-white/60 p-3 text-xs"
+                    }
+                  >
+                    <p className="flex items-center gap-1.5 font-semibold text-[#6B0F2D]">
+                      <AlertTriangle className="size-3.5 text-[#D6336C]" />
+                      Allergies
+                    </p>
+                    <p className="mt-1 text-[#1F1F1F]">
+                      {patient.allergies || "No known allergies recorded."}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-white/85 bg-white/60 p-3 text-xs">
+                    <p className="flex items-center gap-1.5 font-semibold text-[#1F1F1F]">
+                      <Pill className="size-3.5 text-[#D6336C]" />
+                      Current Medications
+                    </p>
+                    <p className="mt-1 text-[#6B7280]">
+                      {patient.currentMedications ||
+                        "No current medications listed."}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-white/85 bg-white/60 p-3 text-xs">
+                    <p className="font-semibold text-[#1F1F1F]">
+                      Relevant Medical Notes
+                    </p>
+                    <p className="mt-1 whitespace-pre-line text-[#6B7280]">
+                      {patient.medicalNotes || "No clinical notes added yet."}
+                    </p>
+                  </div>
+                </div>
+              </GlassCard>
+
+              {/* Billing Summary Card */}
+              <GlassCard className="space-y-4">
+                <div className="flex items-center justify-between gap-2 border-b border-white/75 pb-3">
+                  <div className="flex items-center gap-2">
+                    <ReceiptIndianRupee className="size-4 text-[#D6336C]" />
+                    <h2 className="text-base font-semibold text-[#1F1F1F]">
+                      Billing Summary
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("billing")}
+                    className="text-xs font-semibold text-[#6B0F2D] hover:underline"
+                  >
+                    View all
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-3 gap-2.5 text-center">
+                  <div className="rounded-xl border border-white/85 bg-white/65 p-3">
+                    <p className="text-[10px] font-semibold tracking-wider text-[#6B7280] uppercase">
+                      Invoiced
+                    </p>
+                    <p className="mt-1 font-mono text-sm font-bold text-[#1F1F1F]">
+                      {formatInrFromPaise(totalBilledPaise)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-white/85 bg-white/65 p-3">
+                    <p className="text-[10px] font-semibold tracking-wider text-[#6B7280] uppercase">
+                      Paid
+                    </p>
+                    <p className="mt-1 font-mono text-sm font-bold text-emerald-700">
+                      {formatInrFromPaise(totalPaidPaise)}
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-[#F8D7DD] bg-[#F8D7DD]/35 p-3">
+                    <p className="text-[10px] font-semibold tracking-wider text-[#6B0F2D] uppercase">
+                      Balance
+                    </p>
+                    <p className="mt-1 font-mono text-sm font-bold text-[#6B0F2D]">
+                      {formatInrFromPaise(patient.totalOutstandingPaise)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                  <span className="text-[#6B7280]">
+                    {invoices.length} invoice(s) · {payments.length} receipt(s)
+                  </span>
+                  <Button
+                    asChild
+                    size="xs"
+                    variant="outline"
+                    className="rounded-full border-[#6B0F2D]/15 bg-white px-3 text-xs font-semibold text-[#6B0F2D]"
+                  >
+                    <Link href={`/billing?patientId=${patient.id}&new=1`}>
+                      + Create Invoice
+                    </Link>
+                  </Button>
+                </div>
+              </GlassCard>
+            </div>
+
+            {/* Right Column: Diagnostic Timeline & Verified Reports */}
+            <div className="space-y-5 lg:col-span-7">
+              <GlassCard className="space-y-4">
+                <div className="flex items-center justify-between gap-2 border-b border-white/75 pb-3">
+                  <div className="flex items-center gap-2">
+                    <Activity className="size-4 text-[#D6336C]" />
+                    <h2 className="text-base font-semibold text-[#1F1F1F]">
+                      Diagnostic &amp; Visit Timeline
+                    </h2>
+                  </div>
+                  <span className="rounded-full bg-[#E8E6FA]/75 px-2.5 py-0.5 text-[11px] font-semibold text-[#6B0F2D]">
+                    {orders.length} Orders · {appointments.length} Visits
+                  </span>
+                </div>
+
+                {timelineItems.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-[#6B0F2D]/15 bg-white/50 p-6 text-center text-xs text-[#6B7280]">
+                    No appointments or test orders recorded yet. Use{" "}
+                    <strong className="text-[#6B0F2D]">Create Test Order</strong>{" "}
+                    above to begin.
+                  </div>
+                ) : (
+                  <div className="relative ml-2.5 space-y-4 border-l-2 border-[#F8D7DD] pl-5">
+                    {timelineItems.map((item) => (
+                      <div
+                        key={item.id}
+                        className="relative flex flex-col justify-between gap-3 rounded-2xl border border-white/85 bg-white/75 p-3.5 sm:flex-row sm:items-center"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={
+                            item.kind === "order"
+                              ? "absolute -left-[27px] top-5 size-3 rounded-full border-2 border-white bg-[#D6336C] shadow-xs"
+                              : "absolute -left-[27px] top-5 size-3 rounded-full border-2 border-white bg-[#6B0F2D] shadow-xs"
+                          }
+                        />
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[11px] font-semibold tracking-wide text-[#D6336C] uppercase">
+                              {item.dateLabel}
+                            </span>
+                            <StatusPill status={item.status} />
+                          </div>
+                          <p className="truncate text-sm font-semibold text-[#1F1F1F]">
+                            {item.title}
+                          </p>
+                          <p className="truncate text-xs text-[#6B7280]">
+                            {item.subtitle}
+                          </p>
+                        </div>
+                        <Button
+                          asChild
+                          size="xs"
+                          variant="outline"
+                          className="shrink-0 rounded-full border-[#6B0F2D]/15 bg-white px-3 text-xs font-semibold text-[#6B0F2D]"
+                        >
+                          <Link href={item.href}>{item.actionLabel}</Link>
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </GlassCard>
+
+              <GlassCard className="space-y-4">
+                <div className="flex items-center justify-between gap-2 border-b border-white/75 pb-3">
+                  <div className="flex items-center gap-2">
+                    <FileCheck2 className="size-4 text-emerald-600" />
+                    <h2 className="text-base font-semibold text-[#1F1F1F]">
+                      Verified Reports Ready
+                    </h2>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("reports")}
+                    className="text-xs font-semibold text-[#6B0F2D] hover:underline"
+                  >
+                    All reports ({verifiedReports.length})
+                  </button>
+                </div>
+
+                {verifiedReports.length === 0 ? (
+                  <p className="rounded-2xl border border-dashed border-[#6B0F2D]/15 bg-white/50 p-5 text-center text-xs text-[#6B7280]">
+                    No professionally verified PDF reports uploaded yet.
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {verifiedReports.slice(0, 3).map((rep) => (
+                      <VerifiedReportRow
+                        key={rep.id}
+                        report={rep}
+                        onShare={setShareReport}
+                      />
+                    ))}
+                  </div>
+                )}
+              </GlassCard>
+            </div>
+          </div>
         </TabsContent>
 
         <TabsContent value="appointments">
@@ -446,7 +694,7 @@ export function PatientProfileClient({
               action={
                 <Button
                   asChild
-                  className="brand-gradient-btn rounded-xl border-0 text-white"
+                  className="brand-gradient-btn rounded-full border-0 text-white"
                 >
                   <Link href={`/appointments?patientId=${patient.id}&new=1`}>
                     Schedule Appointment
@@ -459,10 +707,10 @@ export function PatientProfileClient({
               {appointments.map((appt) => (
                 <div
                   key={appt.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/80 bg-white/60 p-3.5"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/80 bg-white/70 p-4"
                 >
                   <div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-sm font-semibold text-[#1F1F1F]">
                         {formatDisplayDate(appt.scheduledDate)} at{" "}
                         {formatDisplayTime(appt.scheduledTime)}
@@ -479,7 +727,7 @@ export function PatientProfileClient({
                       asChild
                       size="xs"
                       variant="outline"
-                      className="rounded-lg"
+                      className="rounded-full"
                     >
                       <Link href={`/orders/${appt.convertedOrderId}`}>
                         View Linked Order
@@ -489,7 +737,7 @@ export function PatientProfileClient({
                     <Button
                       asChild
                       size="xs"
-                      className="brand-gradient-btn rounded-lg border-0 text-white"
+                      className="brand-gradient-btn rounded-full border-0 text-white"
                     >
                       <Link
                         href={`/orders/new?patientId=${patient.id}&appointmentId=${appt.id}`}
@@ -513,7 +761,7 @@ export function PatientProfileClient({
               action={
                 <Button
                   asChild
-                  className="brand-gradient-btn rounded-xl border-0 text-white"
+                  className="brand-gradient-btn rounded-full border-0 text-white"
                 >
                   <Link href={`/orders/new?patientId=${patient.id}`}>
                     Create Test Order
@@ -545,7 +793,7 @@ export function PatientProfileClient({
                         asChild
                         size="xs"
                         variant="outline"
-                        className="rounded-lg"
+                        className="rounded-full"
                       >
                         <Link href={`/orders/${order.id}`}>Open Order</Link>
                       </Button>
@@ -555,7 +803,7 @@ export function PatientProfileClient({
                     {order.tests.map((test) => (
                       <div
                         key={test.testItemId}
-                        className="rounded-xl border border-white/80 bg-white/75 px-3 py-2 text-xs"
+                        className="rounded-xl border border-white/80 bg-white/75 px-3 py-2.5 text-xs"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="font-semibold text-[#1F1F1F]">
@@ -602,60 +850,11 @@ export function PatientProfileClient({
           ) : (
             <GlassCard className="space-y-3">
               {verifiedReports.map((rep) => (
-                <div
+                <VerifiedReportRow
                   key={rep.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200/80 bg-white/75 p-3.5"
-                >
-                  <div>
-                    <p className="font-mono text-sm font-semibold text-[#1F1F1F]">
-                      {rep.orderNumberSnapshot} · {rep.fileName}
-                    </p>
-                    {rep.verification ? (
-                      <p className="text-xs text-[#6B7280]">
-                        Verified by {rep.verification.reviewerName} (
-                        {rep.verification.reviewerQualification}) on{" "}
-                        {rep.verification.verifiedDate}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="flex flex-wrap gap-2">
-                    <Button
-                      asChild
-                      size="xs"
-                      variant="outline"
-                      className="rounded-lg"
-                    >
-                      <a
-                        href={`/api/reports/${rep.id}/download?disposition=inline`}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        <ExternalLink className="size-3" />
-                        Preview
-                      </a>
-                    </Button>
-                    <Button
-                      asChild
-                      size="xs"
-                      variant="outline"
-                      className="rounded-lg"
-                    >
-                      <a href={`/api/reports/${rep.id}/download`}>
-                        <Download className="size-3" />
-                        Download
-                      </a>
-                    </Button>
-                    <Button
-                      type="button"
-                      size="xs"
-                      onClick={() => setShareReport(rep)}
-                      className="rounded-lg border-0 bg-emerald-600 text-white hover:bg-emerald-700"
-                    >
-                      <MessageCircle className="size-3" />
-                      WhatsApp
-                    </Button>
-                  </div>
-                </div>
+                  report={rep}
+                  onShare={setShareReport}
+                />
               ))}
             </GlassCard>
           )}
@@ -672,7 +871,7 @@ export function PatientProfileClient({
             <Button
               asChild
               size="sm"
-              className="brand-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn rounded-full border-0 text-white"
             >
               <Link href={`/billing?patientId=${patient.id}&new=1`}>
                 <ReceiptIndianRupee className="size-3.5" />
@@ -695,7 +894,7 @@ export function PatientProfileClient({
               {invoices.map((inv) => (
                 <div
                   key={inv.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/80 bg-white/70 p-3 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/80 bg-white/75 p-3.5 text-xs"
                 >
                   <div>
                     <Link
@@ -730,7 +929,7 @@ export function PatientProfileClient({
                         type="button"
                         size="xs"
                         onClick={() => setPayingInvoice(inv)}
-                        className="rounded-lg border-0 bg-emerald-600 text-white hover:bg-emerald-700"
+                        className="rounded-full border-0 bg-emerald-600 text-white hover:bg-emerald-700"
                       >
                         <Wallet className="size-3" />
                         Pay
@@ -740,7 +939,7 @@ export function PatientProfileClient({
                       asChild
                       size="xs"
                       variant="outline"
-                      className="rounded-lg"
+                      className="rounded-full"
                     >
                       <Link href={`/billing/${inv.id}/print`}>
                         <Printer className="size-3" />
@@ -762,7 +961,7 @@ export function PatientProfileClient({
                 {payments.map((pay) => (
                   <div
                     key={pay.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/70 px-3 py-2 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/80 bg-white/75 px-3 py-2 text-xs"
                   >
                     <div>
                       <span className="font-mono font-semibold text-[#1F1F1F]">
@@ -784,6 +983,17 @@ export function PatientProfileClient({
           ) : null}
         </TabsContent>
       </Tabs>
+
+      <EditPatientProfileDialog
+        key={`${patient.id}-${patient.updatedAtIso}`}
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        patient={patient}
+        onUpdated={(updated) => {
+          setPatient(updated);
+          router.refresh();
+        }}
+      />
 
       <WhatsAppShareDialog
         open={Boolean(shareReport)}

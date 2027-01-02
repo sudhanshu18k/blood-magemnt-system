@@ -109,6 +109,23 @@ export async function listInvoicesForClinic(
   return docs.slice(0, limit).map(toInvoiceDTO);
 }
 
+export async function listPaymentsForClinic(
+  clinicId: string,
+  options?: { limit?: number }
+): Promise<PaymentDTO[]> {
+  const db = getAdminDb();
+  const limit = Math.min(Math.max(options?.limit ?? 150, 1), 250);
+  const snap = await db
+    .collection("clinics")
+    .doc(clinicId)
+    .collection("payments")
+    .orderBy("paidAt", "desc")
+    .limit(limit)
+    .get();
+
+  return snap.docs.map((d) => toPaymentDTO(d.data() as PaymentDoc));
+}
+
 export async function listPaymentsForPatient(
   clinicId: string,
   patientId: string

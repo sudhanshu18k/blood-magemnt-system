@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
 
     const orders = await listTestOrdersForClinic(ctx.clinicId, {
+      patientId: searchParams.get("patientId") ?? undefined,
       query: searchParams.get("q") ?? undefined,
       sampleStatus: searchParams.get("sampleStatus") ?? undefined,
       verificationStatus: searchParams.get("verificationStatus") ?? undefined,

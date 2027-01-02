@@ -174,6 +174,7 @@ export async function createTestOrderForClinic(params: {
 export async function listTestOrdersForClinic(
   clinicId: string,
   options?: {
+    patientId?: string;
     query?: string;
     sampleStatus?: string;
     verificationStatus?: string;
@@ -194,6 +195,10 @@ export async function listTestOrdersForClinic(
   let orders = snap.docs.map((d) =>
     toTestOrderDTOFromDoc(d.data() as TestOrderDoc)
   );
+
+  if (options?.patientId) {
+    orders = orders.filter((o) => o.patientId === options.patientId);
+  }
 
   if (options?.sampleStatus && options.sampleStatus !== "all") {
     orders = orders.filter(

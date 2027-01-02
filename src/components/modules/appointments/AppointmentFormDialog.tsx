@@ -3,14 +3,19 @@
 import * as React from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarPlus, Loader2 } from "lucide-react";
+import {
+  CalendarClock,
+  CalendarPlus,
+  Footprints,
+  Loader2,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -36,6 +41,9 @@ interface AppointmentFormDialogProps {
   defaultDate?: string;
   onCreated: (appointment: AppointmentDTO) => void;
 }
+
+const fieldInputClass =
+  "h-11 rounded-xl border border-[#6B0F2D]/15 bg-[#FDF8FA]/80 px-3.5 text-sm text-[#1F1F1F] placeholder:text-[#6B7280]/75 focus-visible:border-[#D6336C]/45 focus-visible:ring-[#D6336C]/25";
 
 export function AppointmentFormDialog({
   open,
@@ -121,20 +129,41 @@ export function AppointmentFormDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleDialogOpenChange}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto rounded-2xl border-white/85 bg-white/92 backdrop-blur-2xl sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-[#1F1F1F]">
-            <CalendarPlus className="size-5 text-[#D6336C]" />
-            New Appointment / Walk-in
-          </DialogTitle>
-          <DialogDescription className="text-[#6B7280]">
-            Record a walk-in patient visit or schedule an upcoming blood draw.
-          </DialogDescription>
+      <DialogContent
+        showCloseButton={false}
+        className="max-h-[92vh] overflow-y-auto rounded-3xl border border-white/85 bg-white/95 p-6 shadow-2xl backdrop-blur-2xl sm:max-w-lg sm:p-7"
+      >
+        <DialogHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
+          <div className="flex items-start gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#F8D7DD] text-[#6B0F2D]">
+              <CalendarPlus className="size-5" />
+            </div>
+            <div className="space-y-1 text-left">
+              <DialogTitle className="text-xl font-semibold tracking-tight text-[#1F1F1F]">
+                New Appointment / Walk-in
+              </DialogTitle>
+              <DialogDescription className="text-xs text-[#6B7280]">
+                Record a walk-in patient visit or schedule an upcoming blood
+                draw.
+              </DialogDescription>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleDialogOpenChange(false)}
+            aria-label="Close modal"
+            className="flex size-9 shrink-0 items-center justify-center rounded-full border border-[#6B0F2D]/10 bg-[#F8D7DD]/45 text-[#1F1F1F] transition hover:bg-[#F8D7DD]/80"
+          >
+            <X className="size-4" />
+          </button>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <div className="space-y-2">
-            <Label>Patient</Label>
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-2 space-y-4">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold text-[#1F1F1F]">
+              Patient
+            </Label>
             <PatientSearchSelect
               selectedPatient={selectedPatient}
               onSelect={handleSelectPatient}
@@ -146,59 +175,85 @@ export function AppointmentFormDialog({
             ) : null}
           </div>
 
-          <div className="space-y-2">
-            <Label>Visit Type</Label>
-            <div className="grid grid-cols-2 gap-2">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold text-[#1F1F1F]">
+              Visit Type
+            </Label>
+            <div className="grid grid-cols-2 gap-1.5 rounded-2xl border border-[#6B0F2D]/10 bg-[#FDF8FA] p-1">
               <button
                 type="button"
                 onClick={() => setValue("visitType", "scheduled")}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
                   visitType === "scheduled"
-                    ? "border-[#6B0F2D] bg-[#E8E6FA]/70 text-[#6B0F2D]"
-                    : "border-[#6B7280]/20 bg-white/75 text-[#6B7280]"
+                    ? "bg-white text-[#6B0F2D] shadow-sm ring-1 ring-[#F8D7DD]"
+                    : "text-[#6B7280] hover:text-[#1F1F1F]"
                 }`}
               >
-                Scheduled Appointment
+                <CalendarClock
+                  className={`size-3.5 ${
+                    visitType === "scheduled"
+                      ? "text-[#D6336C]"
+                      : "text-[#6B7280]"
+                  }`}
+                />
+                Scheduled
               </button>
               <button
                 type="button"
                 onClick={() => setValue("visitType", "walk_in")}
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                className={`inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-semibold transition ${
                   visitType === "walk_in"
-                    ? "border-[#D6336C] bg-[#F8D7DD]/65 text-[#6B0F2D]"
-                    : "border-[#6B7280]/20 bg-white/75 text-[#6B7280]"
+                    ? "bg-white text-[#6B0F2D] shadow-sm ring-1 ring-[#F8D7DD]"
+                    : "text-[#6B7280] hover:text-[#1F1F1F]"
                 }`}
               >
+                <Footprints
+                  className={`size-3.5 ${
+                    visitType === "walk_in"
+                      ? "text-[#D6336C]"
+                      : "text-[#6B7280]"
+                  }`}
+                />
                 Walk-in Visit
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label htmlFor="appt-date">Date</Label>
+              <Label
+                htmlFor="appt-date"
+                className="text-xs font-semibold text-[#1F1F1F]"
+              >
+                Date
+              </Label>
               <Input
                 id="appt-date"
                 type="date"
-                className="h-10 rounded-xl bg-white/85"
+                className={fieldInputClass}
                 {...register("scheduledDate")}
               />
               {errors.scheduledDate ? (
-                <p className="text-xs text-rose-600">
+                <p className="text-xs font-medium text-rose-600">
                   {errors.scheduledDate.message}
                 </p>
               ) : null}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="appt-time">Time</Label>
+              <Label
+                htmlFor="appt-time"
+                className="text-xs font-semibold text-[#1F1F1F]"
+              >
+                Time
+              </Label>
               <Input
                 id="appt-time"
                 type="time"
-                className="h-10 rounded-xl bg-white/85"
+                className={fieldInputClass}
                 {...register("scheduledTime")}
               />
               {errors.scheduledTime ? (
-                <p className="text-xs text-rose-600">
+                <p className="text-xs font-medium text-rose-600">
                   {errors.scheduledTime.message}
                 </p>
               ) : null}
@@ -206,29 +261,34 @@ export function AppointmentFormDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="appt-notes">Notes (Optional)</Label>
+            <Label
+              htmlFor="appt-notes"
+              className="text-xs font-semibold text-[#1F1F1F]"
+            >
+              Notes (Optional)
+            </Label>
             <Textarea
               id="appt-notes"
               rows={2}
               placeholder="e.g., Fasting blood sample requested"
-              className="rounded-xl bg-white/85"
+              className="rounded-xl border border-[#6B0F2D]/15 bg-[#FDF8FA]/80 px-3.5 py-2.5 text-sm text-[#1F1F1F] placeholder:text-[#6B7280]/75 focus-visible:border-[#D6336C]/45 focus-visible:ring-[#D6336C]/25"
               {...register("notes")}
             />
           </div>
 
-          <DialogFooter className="gap-2 pt-2">
+          <div className="flex flex-col-reverse gap-2.5 border-t border-[#6B0F2D]/10 pt-5 sm:flex-row sm:justify-end">
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
-              className="rounded-xl"
+              onClick={() => handleDialogOpenChange(false)}
+              className="h-10 rounded-full border-[#6B0F2D]/15 bg-[#F8D7DD]/35 px-5 text-sm font-semibold text-[#1F1F1F] hover:bg-[#F8D7DD]/65"
             >
               Cancel
             </Button>
             <Button
               type="submit"
               disabled={submitting}
-              className="brand-gradient-btn rounded-xl border-0 text-white"
+              className="brand-gradient-btn h-10 rounded-full border-0 px-6 text-sm font-semibold text-white shadow-md"
             >
               {submitting ? (
                 <>
@@ -239,7 +299,7 @@ export function AppointmentFormDialog({
                 "Save Appointment"
               )}
             </Button>
-          </DialogFooter>
+          </div>
         </form>
       </DialogContent>
     </Dialog>

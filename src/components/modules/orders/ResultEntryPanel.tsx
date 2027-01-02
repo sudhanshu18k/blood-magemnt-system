@@ -4,8 +4,12 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
   AlertTriangle,
+  ChevronDown,
+  ChevronUp,
   ClipboardEdit,
+  Info,
   Loader2,
+  MessageSquarePlus,
   Plus,
   Save,
   Trash2,
@@ -66,6 +70,9 @@ function SingleTestResultEditor({
     toInitialRows(test)
   );
   const [testComment, setTestComment] = React.useState(test.testComment ?? "");
+  const [showNotes, setShowNotes] = React.useState(() =>
+    Boolean(test.testComment?.trim())
+  );
   const [saving, setSaving] = React.useState(false);
   const [confirmOpen, setConfirmOpen] = React.useState(false);
 
@@ -89,7 +96,9 @@ function SingleTestResultEditor({
   }
 
   function removeRow(idx: number) {
-    setRows((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev));
+    setRows((prev) =>
+      prev.length > 1 ? prev.filter((_, i) => i !== idx) : prev
+    );
   }
 
   async function executeSave() {
@@ -161,62 +170,49 @@ function SingleTestResultEditor({
   return (
     <form
       onSubmit={handleSaveClick}
-      className="space-y-4 rounded-2xl border border-white/85 bg-white/65 p-4"
+      className="space-y-4 border-t border-white/75 bg-white/45 p-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="text-sm font-semibold text-[#1F1F1F]">
-            {test.testName}
-          </h3>
-          <p className="text-[11px] text-[#6B7280]">
-            Enter raw laboratory measurements only. LabSync does not provide
-            automated medical diagnoses.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <StatusPill
-            status={test.resultStatus}
-            tone={test.resultStatus === "entered" ? "emerald" : "lavender"}
-          />
-          <StatusPill status={test.verificationStatus} />
-        </div>
-      </div>
-
       <div className="space-y-2.5">
         {rows.map((row, idx) => (
           <div
             key={`${test.testItemId}-row-${idx}`}
-            className="grid gap-2 rounded-xl border border-[#6B7280]/15 bg-white/85 p-3 sm:grid-cols-12"
+            className="grid gap-2.5 rounded-2xl border border-[#6B0F2D]/10 bg-[#FDF8FA]/80 p-3 sm:grid-cols-12"
           >
             <div className="space-y-1 sm:col-span-3">
-              <Label className="text-[11px] text-[#6B7280]">Parameter</Label>
+              <Label className="text-[11px] font-semibold text-[#6B7280]">
+                Parameter
+              </Label>
               <Input
                 placeholder="e.g., Hemoglobin"
                 value={row.parameterName}
                 onChange={(e) => updateRow(idx, "parameterName", e.target.value)}
-                className="h-9 rounded-lg text-xs"
+                className="h-9 rounded-xl border-[#6B0F2D]/15 bg-white text-xs"
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <Label className="text-[11px] text-[#6B7280]">Result Value</Label>
+              <Label className="text-[11px] font-semibold text-[#6B7280]">
+                Result Value
+              </Label>
               <Input
                 placeholder="e.g., 13.8"
                 value={row.resultValue}
                 onChange={(e) => updateRow(idx, "resultValue", e.target.value)}
-                className="h-9 rounded-lg font-mono text-xs font-semibold"
+                className="h-9 rounded-xl border-[#6B0F2D]/15 bg-white font-mono text-xs font-semibold"
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <Label className="text-[11px] text-[#6B7280]">Unit</Label>
+              <Label className="text-[11px] font-semibold text-[#6B7280]">
+                Unit
+              </Label>
               <Input
                 placeholder="e.g., g/dL"
                 value={row.unit}
                 onChange={(e) => updateRow(idx, "unit", e.target.value)}
-                className="h-9 rounded-lg text-xs"
+                className="h-9 rounded-xl border-[#6B0F2D]/15 bg-white text-xs"
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <Label className="text-[11px] text-[#6B7280]">
+              <Label className="text-[11px] font-semibold text-[#6B7280]">
                 Reference Range
               </Label>
               <Input
@@ -225,18 +221,18 @@ function SingleTestResultEditor({
                 onChange={(e) =>
                   updateRow(idx, "referenceRange", e.target.value)
                 }
-                className="h-9 rounded-lg text-xs"
+                className="h-9 rounded-xl border-[#6B0F2D]/15 bg-white text-xs"
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <Label className="text-[11px] text-[#6B7280]">
+              <Label className="text-[11px] font-semibold text-[#6B7280]">
                 Comment (Opt.)
               </Label>
               <Input
                 placeholder="Optional note"
                 value={row.comment}
                 onChange={(e) => updateRow(idx, "comment", e.target.value)}
-                className="h-9 rounded-lg text-xs"
+                className="h-9 rounded-xl border-[#6B0F2D]/15 bg-white text-xs"
               />
             </div>
             <div className="flex items-end justify-end sm:col-span-1">
@@ -247,7 +243,7 @@ function SingleTestResultEditor({
                 disabled={rows.length <= 1}
                 aria-label="Remove parameter row"
                 onClick={() => removeRow(idx)}
-                className="text-rose-600 hover:bg-rose-50 disabled:opacity-30"
+                className="size-8 rounded-full text-rose-600 hover:bg-rose-50 disabled:opacity-30"
               >
                 <Trash2 className="size-4" />
               </Button>
@@ -256,50 +252,77 @@ function SingleTestResultEditor({
         ))}
       </div>
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="flex-1 space-y-1">
-          <Label className="text-xs text-[#6B7280]">
-            Test Notes / Remarks (Optional)
-          </Label>
+      {showNotes ? (
+        <div className="space-y-1.5">
+          <div className="flex items-center justify-between gap-2">
+            <Label className="text-xs font-semibold text-[#6B7280]">
+              Test Notes / Remarks (Optional)
+            </Label>
+            {!testComment.trim() ? (
+              <button
+                type="button"
+                onClick={() => setShowNotes(false)}
+                className="text-[11px] font-medium text-[#6B7280] hover:text-[#1F1F1F]"
+              >
+                Hide notes
+              </button>
+            ) : null}
+          </div>
           <Textarea
             rows={2}
             placeholder="Optional remarks for the reviewing pathologist"
             value={testComment}
             onChange={(e) => setTestComment(e.target.value)}
-            className="rounded-xl bg-white/85 text-xs"
+            className="rounded-xl border-[#6B0F2D]/15 bg-white text-xs"
           />
         </div>
+      ) : null}
 
+      <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             size="sm"
             variant="outline"
             onClick={addRow}
-            className="rounded-xl border-[#D6336C]/25 bg-white/85 text-[#6B0F2D] hover:bg-[#F8D7DD]/40"
+            className="h-9 rounded-full border-[#6B0F2D]/15 bg-white px-4 text-xs font-semibold text-[#6B0F2D] hover:bg-[#F8D7DD]/40"
           >
             <Plus className="size-3.5" />
             Add Parameter
           </Button>
-          <Button
-            type="submit"
-            size="sm"
-            disabled={saving}
-            className="brand-gradient-btn rounded-xl border-0 px-4 text-white"
-          >
-            {saving ? (
-              <>
-                <Loader2 className="size-3.5 animate-spin" />
-                Saving...
-              </>
-            ) : (
-              <>
-                <Save className="size-3.5" />
-                Save Results
-              </>
-            )}
-          </Button>
+
+          {!showNotes ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setShowNotes(true)}
+              className="h-9 rounded-full px-3 text-xs font-medium text-[#6B7280] hover:bg-white/80 hover:text-[#1F1F1F]"
+            >
+              <MessageSquarePlus className="size-3.5" />
+              Add Notes
+            </Button>
+          ) : null}
         </div>
+
+        <Button
+          type="submit"
+          size="sm"
+          disabled={saving}
+          className="brand-gradient-btn h-9 rounded-full border-0 px-5 text-xs font-semibold text-white shadow-sm"
+        >
+          {saving ? (
+            <>
+              <Loader2 className="size-3.5 animate-spin" />
+              Saving...
+            </>
+          ) : (
+            <>
+              <Save className="size-3.5" />
+              Save Results
+            </>
+          )}
+        </Button>
       </div>
 
       <ConfirmDialog
@@ -324,6 +347,13 @@ export function ResultEntryPanel({
   onOrderUpdated: (updated: TestOrderDTO) => void;
 }) {
   const router = useRouter();
+  const [expandedTestId, setExpandedTestId] = React.useState<string | null>(
+    () =>
+      order.tests.find((t) => t.resultStatus === "pending")?.testItemId ??
+      order.tests[0]?.testItemId ??
+      null
+  );
+
   const requiresReverificationConfirm =
     order.overallVerificationStatus === "pending_verification" ||
     order.overallVerificationStatus === "verified" ||
@@ -333,21 +363,32 @@ export function ResultEntryPanel({
 
   return (
     <GlassCard className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/75 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/75 pb-3.5">
         <div className="flex items-center gap-2.5">
-          <ClipboardEdit className="size-5 text-[#D6336C]" />
+          <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#F8D7DD] text-[#6B0F2D]">
+            <ClipboardEdit className="size-4" />
+          </div>
           <div>
             <h2 className="text-base font-semibold text-[#1F1F1F]">
               Manual Test Result Entry
             </h2>
             <p className="text-xs text-[#6B7280]">
-              Enter parameter values for each blood test before generating a
-              Draft PDF for external review.
+              Click a test below to enter laboratory measurements before
+              generating a Draft PDF.
             </p>
           </div>
         </div>
-        <span className="font-mono text-[11px] text-[#6B7280]">
+        <span className="rounded-full bg-[#E8E6FA]/80 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#6B0F2D]">
           Revision #{order.resultRevision}
+        </span>
+      </div>
+
+      {/* Single shared medical disclaimer notice */}
+      <div className="flex items-center gap-2 rounded-xl border border-[#E8E6FA] bg-[#E8E6FA]/40 px-3.5 py-2 text-xs text-[#6B7280]">
+        <Info className="size-4 shrink-0 text-[#6B0F2D]" />
+        <span>
+          Enter raw laboratory measurements only. LabSync does not provide
+          automated medical diagnoses.
         </span>
       </div>
 
@@ -362,19 +403,78 @@ export function ResultEntryPanel({
         </div>
       ) : null}
 
-      <div className="space-y-4">
-        {order.tests.map((test) => (
-          <SingleTestResultEditor
-            key={`${test.testItemId}-${order.resultRevision}`}
-            orderId={order.id}
-            test={test}
-            requiresReverificationConfirm={requiresReverificationConfirm}
-            onSaved={(updated) => {
-              onOrderUpdated(updated);
-              router.refresh();
-            }}
-          />
-        ))}
+      <div className="space-y-3">
+        {order.tests.map((test, index) => {
+          const isExpanded = expandedTestId === test.testItemId;
+
+          return (
+            <div
+              key={`${test.testItemId}-${order.resultRevision}`}
+              className="overflow-hidden rounded-2xl border border-white/85 bg-white/70 transition"
+            >
+              <button
+                type="button"
+                onClick={() =>
+                  setExpandedTestId((prev) =>
+                    prev === test.testItemId ? null : test.testItemId
+                  )
+                }
+                aria-expanded={isExpanded}
+                className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-white/60"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-[#F8D7DD]/80 text-xs font-bold text-[#6B0F2D]">
+                    {index + 1}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold text-[#1F1F1F]">
+                      {test.testName}
+                    </p>
+                    <p className="text-[11px] text-[#6B7280]">
+                      {test.parameters.length > 0
+                        ? `${test.parameters.length} parameter${test.parameters.length > 1 ? "s" : ""} recorded`
+                        : "Click to enter parameters"}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <StatusPill
+                    status={test.resultStatus}
+                    tone={
+                      test.resultStatus === "entered" ? "emerald" : "lavender"
+                    }
+                  />
+                  {isExpanded ? (
+                    <ChevronUp className="size-4 text-[#6B7280]" />
+                  ) : (
+                    <ChevronDown className="size-4 text-[#6B7280]" />
+                  )}
+                </div>
+              </button>
+
+              {isExpanded ? (
+                <SingleTestResultEditor
+                  orderId={order.id}
+                  test={test}
+                  requiresReverificationConfirm={requiresReverificationConfirm}
+                  onSaved={(updated) => {
+                    onOrderUpdated(updated);
+                    const nextPending = updated.tests.find(
+                      (t) =>
+                        t.testItemId !== test.testItemId &&
+                        t.resultStatus === "pending"
+                    );
+                    if (nextPending) {
+                      setExpandedTestId(nextPending.testItemId);
+                    }
+                    router.refresh();
+                  }}
+                />
+              ) : null}
+            </div>
+          );
+        })}
       </div>
     </GlassCard>
   );
