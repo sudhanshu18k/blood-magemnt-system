@@ -32,3 +32,22 @@ export function toSafeCsv<T extends object>(
   );
   return [headerLine, ...dataLines].join("\r\n");
 }
+
+export const PATIENT_CSV_COLUMNS = [
+  "id",
+  "patientCode",
+  "fullName",
+  "hasMobile",
+  "mobileNormalized",
+  "dateOfBirth",
+  "ageYears",
+  "gender",
+  "address",
+  "referringDoctor",
+  "allergies",
+  "currentMedications",
+  "medicalNotes",
+  "totalOutstandingPaise",
+  "lastVisitIso",
+  "createdAtIso",
+] as const;

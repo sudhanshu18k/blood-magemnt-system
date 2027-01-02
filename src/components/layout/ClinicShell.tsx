@@ -121,7 +121,7 @@ function SidebarNav({
     pathname === "/admin" || pathname.startsWith("/admin/");
 
   return (
-    <nav aria-label="Clinic navigation" className="flex-1 space-y-1.5 px-3 py-4">
+    <nav aria-label="Clinic navigation" className="flex-1 space-y-2 px-3.5 py-4">
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive =
@@ -133,9 +133,9 @@ function SidebarNav({
             <div
               key={item.href}
               aria-disabled="true"
-              className="flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium text-[#6B7280]/60 select-none"
+              className="flex items-center justify-between rounded-xl px-4 py-3.5 text-sm font-medium text-[#6B7280]/60 select-none"
             >
-              <span className="flex items-center gap-3">
+              <span className="flex items-center gap-3.5">
                 <Icon className="size-4 shrink-0" />
                 {item.label}
               </span>
@@ -154,7 +154,7 @@ function SidebarNav({
             href={item.href}
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200",
+              "flex items-center gap-3.5 rounded-xl px-4 py-3.5 text-sm font-medium transition-all duration-200",
               isActive
                 ? "brand-gradient-btn text-white"
                 : "text-[#1F1F1F]/80 hover:bg-[#F8D7DD]/50 hover:text-[#6B0F2D]"
@@ -173,7 +173,7 @@ function SidebarNav({
             href="/admin"
             onClick={onNavigate}
             className={cn(
-              "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200",
+              "flex items-center gap-3.5 rounded-xl px-4 py-3.5 text-sm font-medium transition-all duration-200",
               isAdminSection
                 ? "brand-gradient-btn text-white"
                 : "text-[#1F1F1F]/80 hover:bg-[#F8D7DD]/50 hover:text-[#6B0F2D]"
@@ -197,7 +197,7 @@ function SidebarNav({
                     href={sub.href}
                     onClick={onNavigate}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-all duration-200",
+                      "flex items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all duration-200",
                       isSubActive
                         ? "bg-[#F8D7DD]/75 text-[#6B0F2D] font-semibold"
                         : "text-[#6B7280] hover:bg-white/70 hover:text-[#6B0F2D]"

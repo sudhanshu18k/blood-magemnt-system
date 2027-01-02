@@ -1,62 +1,113 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { Archive, ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { currentUser } from "@clerk/nextjs/server";
 import { GlassCard } from "@/components/glass/GlassCard";
-import { PageHeader } from "@/components/glass/PageHeader";
-import { ClinicProfileForm } from "@/components/modules/settings/ClinicProfileForm";
-import { SupportRequestForm } from "@/components/modules/settings/SupportRequestForm";
+import { type OwnerAccountSummaryDTO } from "@/components/modules/settings/OwnerAccountPanels";
+import {
+  SettingsWorkspaceClient,
+  type SettingsTabKey,
+} from "@/components/modules/settings/SettingsWorkspaceClient";
+import { hasDirectSuperAdminAccess } from "@/lib/auth/admin-guard";
 import { requireClinicContext } from "@/lib/auth/tenant-context";
+import { isClerkServerConfigured } from "@/lib/env";
 import { toClinicSettingsDTO } from "@/lib/services/clinic-service";
+import { getClinicExportOverview } from "@/lib/services/export-service";
 
-async function SettingsContent() {
+const VALID_SETTINGS_TABS = new Set<SettingsTabKey>([
+  "profile",
+  "security",
+  "clinic",
+  "data",
+  "support",
+]);
+
+function parseSettingsTab(raw?: string): SettingsTabKey {
+  if (raw && VALID_SETTINGS_TABS.has(raw as SettingsTabKey)) {
+    return raw as SettingsTabKey;
+  }
+  return "profile";
+}
+
+function getInitials(name: string): string {
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (parts.length === 0) return "L";
+  if (parts.length === 1) return parts[0].slice(0, 1).toUpperCase();
+  return `${parts[0].slice(0, 1)}${parts[parts.length - 1].slice(0, 1)}`.toUpperCase();
+}
+
+async function SettingsContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
+  const resolvedParams = await searchParams;
+  const initialTab = parseSettingsTab(resolvedParams?.tab);
+
   const ctx = await requireClinicContext();
   const clinicDto = toClinicSettingsDTO(ctx.clinic);
 
+  const [clerkUser, exportOverview, isSuperAdmin] = await Promise.all([
+    isClerkServerConfigured()
+      ? currentUser().catch(() => null)
+      : Promise.resolve(null),
+    getClinicExportOverview(ctx.clinicId),
+    hasDirectSuperAdminAccess(ctx.userId),
+  ]);
+
+  const fullName =
+    [clerkUser?.firstName, clerkUser?.lastName]
+      .filter(Boolean)
+      .join(" ")
+      .trim() ||
+    clerkUser?.username ||
+    clinicDto.name;
+
+  const primaryEmail =
+    clerkUser?.primaryEmailAddress?.emailAddress ??
+    clerkUser?.emailAddresses?.[0]?.emailAddress ??
+    "Authenticated via Clerk";
+
+  const phoneNumber =
+    clerkUser?.primaryPhoneNumber?.phoneNumber ??
+    clerkUser?.phoneNumbers?.[0]?.phoneNumber ??
+    null;
+
+  const accountSummary: OwnerAccountSummaryDTO = {
+    userId: ctx.userId,
+    displayName: fullName,
+    initials: getInitials(fullName),
+    primaryEmail,
+    phoneNumber,
+    passwordEnabled: Boolean(clerkUser?.passwordEnabled),
+    twoFactorEnabled: Boolean(clerkUser?.twoFactorEnabled),
+    clinicName: clinicDto.name,
+    clinicId: clinicDto.id,
+    clinicRole: ctx.role === "owner" ? "Clinic Owner" : ctx.role,
+    isSuperAdmin,
+  };
+
   return (
-    <div className="space-y-6">
-      <PageHeader
-        eyebrow="Configuration"
-        title="Clinic Settings"
-        description="Update your diagnostic clinic name, address, contact number, logo, or reach LabSync support."
-      />
-      <ClinicProfileForm initialClinic={clinicDto} />
-
-      <GlassCard className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div className="flex items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#F8D7DD] text-[#6B0F2D]">
-            <Archive className="size-5" />
-          </div>
-          <div>
-            <h2 className="text-base font-semibold text-[#1F1F1F]">
-              Complete Clinic Data Export
-            </h2>
-            <p className="mt-0.5 text-xs text-[#6B7280]">
-              Download all patients, appointments, orders, results, invoices,
-              payments, inventory, and original PDFs in one ZIP archive.
-            </p>
-          </div>
-        </div>
-        <Button
-          asChild
-          className="brand-gradient-btn h-10 shrink-0 rounded-xl border-0 px-5 text-white"
-        >
-          <Link href="/settings/export">
-            Export All Data
-            <ArrowRight className="size-4" />
-          </Link>
-        </Button>
-      </GlassCard>
-
-      <SupportRequestForm />
-    </div>
+    <SettingsWorkspaceClient
+      key={initialTab}
+      initialTab={initialTab}
+      account={accountSummary}
+      clinic={clinicDto}
+      exportCounts={exportOverview.counts}
+      recentExports={exportOverview.recentExports}
+    />
   );
 }
 
-export default function SettingsPage() {
+export default function SettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ tab?: string }>;
+}) {
   return (
     <Suspense fallback={<GlassCard className="h-96 animate-pulse" />}>
-      <SettingsContent />
+      <SettingsContent searchParams={searchParams} />
     </Suspense>
   );
 }

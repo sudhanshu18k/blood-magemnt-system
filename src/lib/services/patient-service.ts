@@ -111,6 +111,32 @@ export async function listPatientsForClinic(
     .slice(0, limit);
 }
 
+export async function listAllPatientsForClinic(
+  clinicId: string
+): Promise<PatientDTO[]> {
+  const db = getAdminDb();
+  const snap = await db
+    .collection("clinics")
+    .doc(clinicId)
+    .collection("patients")
+    .orderBy("updatedAt", "desc")
+    .get();
+  return snap.docs.map((d) => toPatientDTO(d.data() as PatientDoc));
+}
+
+export async function countPatientsForClinic(
+  clinicId: string
+): Promise<number> {
+  const db = getAdminDb();
+  const countSnap = await db
+    .collection("clinics")
+    .doc(clinicId)
+    .collection("patients")
+    .count()
+    .get();
+  return countSnap.data().count;
+}
+
 export async function createPatientForClinic(params: {
   clinicId: string;
   actorUserId: string;
@@ -162,9 +188,9 @@ export async function createPatientForClinic(params: {
       gender: input.gender || null,
       address: input.address || null,
       referringDoctor: input.referringDoctor || null,
-      allergies: null,
+      allergies: input.allergies?.trim() || null,
       currentMedications: null,
-      medicalNotes: null,
+      medicalNotes: input.medicalNotes?.trim() || null,
       totalOutstandingPaise: 0,
       lastVisitAt: null,
       createdAt: now,

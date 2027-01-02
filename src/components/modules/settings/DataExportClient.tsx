@@ -32,10 +32,12 @@ export function DataExportClient({
   clinicName,
   initialCounts,
   initialExports,
+  embedded = false,
 }: {
   clinicName: string;
   initialCounts: ClinicExportCountsDTO;
   initialExports: ClinicExportJobDTO[];
+  embedded?: boolean;
 }) {
   const router = useRouter();
   const [exporting, setExporting] = React.useState(false);
@@ -117,43 +119,67 @@ export function DataExportClient({
     { label: "Inventory Items", value: initialCounts.inventoryItems },
   ];
 
+  const exportButton = (
+    <Button
+      type="button"
+      disabled={exporting}
+      onClick={handleExportAll}
+      className="brand-gradient-btn h-11 rounded-full border-0 px-6 text-white shadow-md"
+    >
+      {exporting ? (
+        <>
+          <Loader2 className="size-4 animate-spin" />
+          Generating ZIP...
+        </>
+      ) : (
+        <>
+          <Download className="size-4" />
+          Export All Data (ZIP)
+        </>
+      )}
+    </Button>
+  );
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center gap-2 text-xs font-medium text-[#6B7280]">
-        <Link
-          href="/settings"
-          className="inline-flex items-center gap-1 text-[#6B0F2D] hover:underline"
-        >
-          <ArrowLeft className="size-3.5" />
-          Back to Clinic Settings
-        </Link>
-      </div>
+      {embedded ? (
+        <GlassCard className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <div className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#F8D7DD] text-[#6B0F2D]">
+              <Archive className="size-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold text-[#1F1F1F]">
+                Export All Clinic Data
+              </h2>
+              <p className="mt-0.5 text-xs text-[#6B7280]">
+                Download a complete ZIP backup of {clinicName}, including JSON
+                &amp; CSV records plus original Draft and Verified PDF reports.
+              </p>
+            </div>
+          </div>
+          <div className="shrink-0">{exportButton}</div>
+        </GlassCard>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 text-xs font-medium text-[#6B7280]">
+            <Link
+              href="/settings"
+              className="inline-flex items-center gap-1 text-[#6B0F2D] hover:underline"
+            >
+              <ArrowLeft className="size-3.5" />
+              Back to Clinic Settings
+            </Link>
+          </div>
 
-      <PageHeader
-        eyebrow="Data Portability & Ownership"
-        title="Export All Clinic Data"
-        description={`Download a complete ZIP backup of ${clinicName}, including JSON & CSV records plus original Draft and Verified PDF reports.`}
-        actions={
-          <Button
-            type="button"
-            disabled={exporting}
-            onClick={handleExportAll}
-            className="brand-gradient-btn h-11 rounded-full border-0 px-6 text-white shadow-md"
-          >
-            {exporting ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                Generating ZIP...
-              </>
-            ) : (
-              <>
-                <Download className="size-4" />
-                Export All Data (ZIP)
-              </>
-            )}
-          </Button>
-        }
-      />
+          <PageHeader
+            eyebrow="Data Portability & Ownership"
+            title="Export All Clinic Data"
+            description={`Download a complete ZIP backup of ${clinicName}, including JSON & CSV records plus original Draft and Verified PDF reports.`}
+            actions={exportButton}
+          />
+        </>
+      )}
 
       {downloadStatus.state !== "idle" ? (
         <GlassCard

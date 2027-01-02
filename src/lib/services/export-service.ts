@@ -16,7 +16,7 @@ import {
   toTestOrderDTOFromDoc,
 } from "@/lib/services/patient-service";
 import { toReportDTO } from "@/lib/services/report-service";
-import { toSafeCsv } from "@/lib/utils/csv";
+import { PATIENT_CSV_COLUMNS, toSafeCsv } from "@/lib/utils/csv";
 import { getTodayIstDateString } from "@/lib/utils/date";
 import { createZipArchive, type ZipArchiveEntryInput } from "@/lib/utils/zip";
 import type {
@@ -328,27 +328,7 @@ export async function generateClinicExportZip(params: {
   entries.push(
     {
       path: "csv/patients.csv",
-      content: toSafeCsv(
-        [
-          "id",
-          "patientCode",
-          "fullName",
-          "hasMobile",
-          "mobileNormalized",
-          "dateOfBirth",
-          "ageYears",
-          "gender",
-          "address",
-          "referringDoctor",
-          "allergies",
-          "currentMedications",
-          "medicalNotes",
-          "totalOutstandingPaise",
-          "lastVisitIso",
-          "createdAtIso",
-        ],
-        patients
-      ),
+      content: toSafeCsv(PATIENT_CSV_COLUMNS, patients),
       compression: "deflate",
     },
     {

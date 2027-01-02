@@ -2,8 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireClinicContext } from "@/lib/auth/tenant-context";
 import {
   createPatientForClinic,
+  listAllPatientsForClinic,
   listPatientsForClinic,
 } from "@/lib/services/patient-service";
+import { PATIENT_CSV_COLUMNS, toSafeCsv } from "@/lib/utils/csv";
+import { getTodayIstDateString } from "@/lib/utils/date";
 import { handleApiError, ValidationError } from "@/lib/utils/errors";
 import { patientFormSchema } from "@/lib/validation/patient";
 
@@ -11,6 +14,23 @@ export async function GET(request: NextRequest) {
   try {
     const ctx = await requireClinicContext();
     const { searchParams } = new URL(request.url);
+    const format = searchParams.get("format")?.trim().toLowerCase();
+
+    if (format === "csv") {
+      const patients = await listAllPatientsForClinic(ctx.clinicId);
+      const csv = toSafeCsv(PATIENT_CSV_COLUMNS, patients);
+      const fileName = `patients-${getTodayIstDateString()}.csv`;
+      return new NextResponse(csv, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": `attachment; filename="${fileName}"`,
+          "X-Export-Filename": fileName,
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+
     const query = searchParams.get("q") ?? undefined;
     const mobile = searchParams.get("mobile") ?? undefined;
 
@@ -39,6 +59,8 @@ export async function POST(request: NextRequest) {
       gender: body?.gender ?? "",
       address: body?.address ?? "",
       referringDoctor: body?.referringDoctor ?? "",
+      allergies: body?.allergies ?? "",
+      medicalNotes: body?.medicalNotes ?? "",
       allowDuplicateMobile: Boolean(body?.allowDuplicateMobile),
     });
 

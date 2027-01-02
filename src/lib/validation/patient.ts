@@ -43,6 +43,16 @@ export const patientFormSchema = z
       .string()
       .trim()
       .max(120, "Referring doctor name is too long."),
+    allergies: z
+      .string()
+      .trim()
+      .max(1000, "Allergies note is too long.")
+      .optional(),
+    medicalNotes: z
+      .string()
+      .trim()
+      .max(2000, "Medical notes are too long.")
+      .optional(),
     allowDuplicateMobile: z.boolean().optional(),
   })
   .superRefine((data, ctx) => {

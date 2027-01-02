@@ -53,6 +53,26 @@ describe("patientFormSchema", () => {
     });
     expect(res.success).toBe(false);
   });
+
+  it("accepts optional allergies and medicalNotes during patient creation", () => {
+    const res = patientFormSchema.safeParse({
+      fullName: "Ramesh Kulkarni",
+      hasMobile: true,
+      mobile: "9876543210",
+      dateOfBirth: "1985-05-12",
+      ageYears: "",
+      gender: "male",
+      address: "Pune, Maharashtra",
+      referringDoctor: "Dr. Deshmukh",
+      allergies: "Penicillin",
+      medicalNotes: "Hypertension since 2020",
+    });
+    expect(res.success).toBe(true);
+    if (res.success) {
+      expect(res.data.allergies).toBe("Penicillin");
+      expect(res.data.medicalNotes).toBe("Hypertension since 2020");
+    }
+  });
 });
 
 describe("appointment & order validation", () => {
