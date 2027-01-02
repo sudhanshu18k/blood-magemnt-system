@@ -6,6 +6,7 @@ import { GlassCard } from "@/components/glass/GlassCard";
 import { FirebaseSetupCard } from "@/components/modules/setup/FirebaseSetupCard";
 import { resolveClinicAccessForUi } from "@/lib/auth/tenant-context";
 import { getMissingFirebaseEnvVars, isFirebaseConfigured } from "@/lib/env";
+import { getClinicNotifications } from "@/lib/services/notification-service";
 
 function ClinicShellSkeleton() {
   return (
@@ -55,6 +56,7 @@ async function AuthenticatedClinicShell({
   const logoVersion = clinic.logoUpdatedAt?.toMillis?.()
     ? String(clinic.logoUpdatedAt.toMillis())
     : undefined;
+  const notifications = await getClinicNotifications(access.context.clinicId);
 
   return (
     <ClinicShell
@@ -62,6 +64,7 @@ async function AuthenticatedClinicShell({
       clinicStatus={clinic.status}
       hasLogo={Boolean(clinic.logoStoragePath)}
       logoVersion={logoVersion}
+      notifications={notifications}
     >
       {children}
     </ClinicShell>

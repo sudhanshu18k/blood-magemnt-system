@@ -10,7 +10,6 @@ import {
   FlaskConical,
   IndianRupee,
   Plus,
-  UserPlus,
   Users,
   Wallet,
 } from "lucide-react";
@@ -41,27 +40,15 @@ async function LiveDashboardContent() {
         title={ctx.clinic.name}
         description="Today's patients, scheduled & walk-in appointments, active blood tests, verification status, and revenue snapshot."
         actions={
-          <>
-            <Button
-              asChild
-              variant="outline"
-              className="h-10 rounded-xl border-white/85 bg-white/80 text-[#1F1F1F]"
-            >
-              <Link href="/appointments?new=1">
-                <UserPlus className="size-4 text-[#D6336C]" />
-                Walk-in / Appointment
-              </Link>
-            </Button>
-            <Button
-              asChild
-              className="brand-gradient-btn h-10 rounded-xl border-0 px-4 text-white"
-            >
-              <Link href="/orders/new">
-                <Plus className="size-4" />
-                New Test Order
-              </Link>
-            </Button>
-          </>
+          <Button
+            asChild
+            className="brand-gradient-btn h-10 rounded-full border-0 px-5 text-white shadow-md"
+          >
+            <Link href="/appointments?new=1">
+              <Plus className="size-4" />
+              New Appointment
+            </Link>
+          </Button>
         }
       />
 
@@ -116,68 +103,73 @@ async function LiveDashboardContent() {
         </GlassCard>
       ) : null}
 
-      {/* 7 Core Daily KPIs */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <GlassStatCard
-          label="Today's Patients"
-          value={kpis.todaysPatientsCount}
-          hint="Registered or visited today"
-          icon={<Users className="size-4" />}
-          tone="burgundy"
-          href="/patients"
-        />
-        <GlassStatCard
-          label="Today's Appointments"
-          value={kpis.todaysAppointmentsCount}
-          hint="Scheduled & walk-in visits"
-          icon={<CalendarClock className="size-4" />}
-          tone="lavender"
-          href="/appointments"
-        />
-        <GlassStatCard
-          label="Tests in Progress"
-          value={kpis.testsInProgressCount}
-          hint="Collected, processing, or awaiting entry"
-          icon={<FlaskConical className="size-4" />}
-          tone="amber"
-          href="/orders"
-        />
-        <GlassStatCard
-          label="Pending Verification"
-          value={kpis.reportsPendingVerificationCount}
-          hint="Awaiting external professional sign-off"
-          icon={<ClipboardCheck className="size-4" />}
-          tone="amber"
-          href="/orders"
-        />
-        <GlassStatCard
-          label="Ready for Delivery"
-          value={kpis.reportsReadyForDeliveryCount}
-          hint="Verified reports ready to share"
-          icon={<CheckCircle2 className="size-4" />}
-          tone="emerald"
-          href="/orders"
-        />
-        <GlassStatCard
-          label="Today's Revenue"
-          value={formatInrFromPaise(kpis.todaysRevenuePaise)}
-          hint="Cash & UPI collected today"
-          icon={<IndianRupee className="size-4" />}
-          tone="emerald"
-          href="/billing"
-        />
-        <GlassStatCard
-          label="Outstanding Payments"
-          value={formatInrFromPaise(kpis.outstandingPaymentsPaise)}
-          hint="Unpaid & partial invoice balances"
-          icon={<Wallet className="size-4" />}
-          tone="rose"
-          href="/billing"
-        />
+      {/* 7 Core Daily KPIs (Flush 4 + 3 Grid) */}
+      <div className="space-y-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <GlassStatCard
+            label="Today's Patients"
+            value={kpis.todaysPatientsCount}
+            hint="Registered or visited today"
+            icon={<Users className="size-4" />}
+            tone="burgundy"
+            href="/patients"
+          />
+          <GlassStatCard
+            label="Today's Appointments"
+            value={kpis.todaysAppointmentsCount}
+            hint="Scheduled & walk-in visits"
+            icon={<CalendarClock className="size-4" />}
+            tone="lavender"
+            href="/appointments"
+          />
+          <GlassStatCard
+            label="Tests in Progress"
+            value={kpis.testsInProgressCount}
+            hint="Collected, processing, or awaiting entry"
+            icon={<FlaskConical className="size-4" />}
+            tone="amber"
+            href="/orders"
+          />
+          <GlassStatCard
+            label="Pending Verification"
+            value={kpis.reportsPendingVerificationCount}
+            hint="Awaiting external professional sign-off"
+            icon={<ClipboardCheck className="size-4" />}
+            tone="amber"
+            href="/orders"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <GlassStatCard
+            label="Ready for Delivery"
+            value={kpis.reportsReadyForDeliveryCount}
+            hint="Verified reports ready to share"
+            icon={<CheckCircle2 className="size-4" />}
+            tone="emerald"
+            href="/orders"
+          />
+          <GlassStatCard
+            label="Today's Revenue"
+            value={formatInrFromPaise(kpis.todaysRevenuePaise)}
+            hint="Cash & UPI collected today"
+            icon={<IndianRupee className="size-4" />}
+            tone="emerald"
+            href="/billing"
+          />
+          <GlassStatCard
+            label="Outstanding Payments"
+            value={formatInrFromPaise(kpis.outstandingPaymentsPaise)}
+            hint="Unpaid & partial invoice balances"
+            icon={<Wallet className="size-4" />}
+            tone="rose"
+            href="/billing"
+          />
+        </div>
       </div>
 
       {/* Focused Daily Queues */}
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <GlassCard className="space-y-4">
           <div className="flex items-center justify-between border-b border-white/75 pb-3">
             <div className="flex items-center gap-2">

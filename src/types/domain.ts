@@ -597,3 +597,14 @@ export interface ClinicSettingsDTO {
   createdAtIso: string;
   updatedAtIso: string;
 }
+
+export type ClinicNotificationKind = "low_stock" | "appointment";
+
+export interface ClinicNotificationDTO {
+  id: string;
+  kind: ClinicNotificationKind;
+  title: string;
+  description: string;
+  href: string;
+  meta?: string;
+}

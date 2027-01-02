@@ -26,12 +26,15 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { StatusPill } from "@/components/glass/StatusPill";
+import { NotificationBell } from "@/components/layout/NotificationBell";
+import type { ClinicNotificationDTO } from "@/types/domain";
 
 export interface ClinicShellProps {
   clinicName: string;
   clinicStatus: string;
   hasLogo: boolean;
   logoVersion?: string;
+  notifications?: ClinicNotificationDTO[];
   children: React.ReactNode;
 }
 
@@ -197,6 +200,7 @@ export function ClinicShell({
   clinicStatus,
   hasLogo,
   logoVersion,
+  notifications = [],
   children,
 }: ClinicShellProps) {
   const pathname = usePathname();
@@ -204,26 +208,30 @@ export function ClinicShell({
 
   return (
     <div className="flex min-h-screen w-full">
-      {/* Desktop Glass Sidebar */}
-      <aside className="no-print glass-sidebar hidden w-68 shrink-0 flex-col lg:flex lg:sticky lg:top-0 lg:h-screen">
-        <BrandHeader
-          clinicName={clinicName}
-          clinicStatus={clinicStatus}
-          hasLogo={hasLogo}
-          logoVersion={logoVersion}
-        />
-        <SidebarNav pathname={pathname} />
-        <div className="border-t border-white/75 px-4 py-3.5">
-          <div className="flex items-center justify-between rounded-2xl bg-white/75 px-3 py-2 shadow-sm">
-            <div className="min-w-0">
-              <p className="text-xs font-semibold text-[#1F1F1F]">
-                Clinic Owner
-              </p>
-              <p className="truncate text-[11px] text-[#6B7280]">
-                Signed in via Clerk
-              </p>
+      {/* Desktop Floating Glass Sidebar Card */}
+      <aside className="no-print hidden shrink-0 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-72 lg:py-4 lg:pl-4">
+        <div className="glass-sidebar flex h-full w-full flex-col overflow-hidden rounded-2xl">
+          <BrandHeader
+            clinicName={clinicName}
+            clinicStatus={clinicStatus}
+            hasLogo={hasLogo}
+            logoVersion={logoVersion}
+          />
+          <div className="flex-1 overflow-y-auto">
+            <SidebarNav pathname={pathname} />
+          </div>
+          <div className="border-t border-white/75 p-3.5">
+            <div className="flex items-center justify-between rounded-xl border border-white/80 bg-white/75 px-3 py-2.5 shadow-sm">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold text-[#1F1F1F]">
+                  Clinic Owner
+                </p>
+                <p className="truncate text-[11px] text-[#6B7280]">
+                  Signed in via Clerk
+                </p>
+              </div>
+              <SafeUserButton />
             </div>
-            <SafeUserButton />
           </div>
         </div>
       </aside>
@@ -270,10 +278,20 @@ export function ClinicShell({
               <p className="text-[11px] font-medium text-[#D6336C]">LabSync</p>
             </div>
           </div>
-          <SafeUserButton />
+          <div className="flex items-center gap-2">
+            <NotificationBell initialNotifications={notifications} />
+            <SafeUserButton />
+          </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8 print:max-w-none print:p-0">
+        {/* Desktop Sticky Floating Top-Right Notification Bell */}
+        <div className="no-print pointer-events-none sticky top-4 z-30 mt-4 hidden justify-end px-7 lg:flex">
+          <div className="pointer-events-auto">
+            <NotificationBell initialNotifications={notifications} />
+          </div>
+        </div>
+
+        <main className="w-full flex-1 px-4 py-5 sm:px-6 lg:px-7 lg:pt-3 lg:pb-6 print:max-w-none print:p-0">
           {children}
         </main>
       </div>
