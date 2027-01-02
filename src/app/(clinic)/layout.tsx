@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { ClinicShell } from "@/components/layout/ClinicShell";
 import { GlassCard } from "@/components/glass/GlassCard";
 import { FirebaseSetupCard } from "@/components/modules/setup/FirebaseSetupCard";
+import { hasDirectSuperAdminAccess } from "@/lib/auth/admin-guard";
 import { resolveClinicAccessForUi } from "@/lib/auth/tenant-context";
 import { getMissingFirebaseEnvVars, isFirebaseConfigured } from "@/lib/env";
 import { getClinicNotifications } from "@/lib/services/notification-service";
@@ -56,7 +57,10 @@ async function AuthenticatedClinicShell({
   const logoVersion = clinic.logoUpdatedAt?.toMillis?.()
     ? String(clinic.logoUpdatedAt.toMillis())
     : undefined;
-  const notifications = await getClinicNotifications(access.context.clinicId);
+  const [notifications, isSuperAdmin] = await Promise.all([
+    getClinicNotifications(access.context.clinicId),
+    hasDirectSuperAdminAccess(access.context.userId),
+  ]);
 
   return (
     <ClinicShell
@@ -65,6 +69,7 @@ async function AuthenticatedClinicShell({
       hasLogo={Boolean(clinic.logoStoragePath)}
       logoVersion={logoVersion}
       notifications={notifications}
+      isSuperAdmin={isSuperAdmin}
     >
       {children}
     </ClinicShell>

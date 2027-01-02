@@ -6,14 +6,17 @@ import { usePathname } from "next/navigation";
 import { SafeUserButton } from "@/components/auth/SafeUserButton";
 import {
   Activity,
+  Building2,
   CalendarClock,
   FileCheck2,
   FlaskConical,
   LayoutDashboard,
+  LifeBuoy,
   Menu,
   Package,
   ReceiptIndianRupee,
   Settings,
+  ShieldCheck,
   Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -35,6 +38,7 @@ export interface ClinicShellProps {
   hasLogo: boolean;
   logoVersion?: string;
   notifications?: ClinicNotificationDTO[];
+  isSuperAdmin?: boolean;
   children: React.ReactNode;
 }
 
@@ -97,13 +101,25 @@ const navItems: NavItem[] = [
   },
 ];
 
+const adminSubItems = [
+  { label: "Platform Overview", href: "/admin", icon: LayoutDashboard, exact: true },
+  { label: "Registered Clinics", href: "/admin/clinics", icon: Building2, exact: false },
+  { label: "Platform Activity", href: "/admin/activity", icon: Activity, exact: false },
+  { label: "Support Requests", href: "/admin/support", icon: LifeBuoy, exact: false },
+];
+
 function SidebarNav({
   pathname,
+  isSuperAdmin = false,
   onNavigate,
 }: {
   pathname: string;
+  isSuperAdmin?: boolean;
   onNavigate?: () => void;
 }) {
+  const isAdminSection =
+    pathname === "/admin" || pathname.startsWith("/admin/");
+
   return (
     <nav aria-label="Clinic navigation" className="flex-1 space-y-1.5 px-3 py-4">
       {navItems.map((item) => {
@@ -149,6 +165,53 @@ function SidebarNav({
           </Link>
         );
       })}
+
+      {isSuperAdmin ? (
+        <div className="pt-2">
+          <div className="mb-2 border-t border-white/75" />
+          <Link
+            href="/admin"
+            onClick={onNavigate}
+            className={cn(
+              "flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200",
+              isAdminSection
+                ? "brand-gradient-btn text-white"
+                : "text-[#1F1F1F]/80 hover:bg-[#F8D7DD]/50 hover:text-[#6B0F2D]"
+            )}
+          >
+            <ShieldCheck className="size-4 shrink-0" />
+            <span>Admin</span>
+          </Link>
+
+          {isAdminSection ? (
+            <div className="mt-1.5 space-y-1 pl-3">
+              {adminSubItems.map((sub) => {
+                const SubIcon = sub.icon;
+                const isSubActive = sub.exact
+                  ? pathname === sub.href
+                  : pathname === sub.href ||
+                    pathname.startsWith(`${sub.href}/`);
+                return (
+                  <Link
+                    key={sub.href}
+                    href={sub.href}
+                    onClick={onNavigate}
+                    className={cn(
+                      "flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium transition-all duration-200",
+                      isSubActive
+                        ? "bg-[#F8D7DD]/75 text-[#6B0F2D] font-semibold"
+                        : "text-[#6B7280] hover:bg-white/70 hover:text-[#6B0F2D]"
+                    )}
+                  >
+                    <SubIcon className="size-3.5 shrink-0" />
+                    <span>{sub.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
     </nav>
   );
 }
@@ -201,6 +264,7 @@ export function ClinicShell({
   hasLogo,
   logoVersion,
   notifications = [],
+  isSuperAdmin = false,
   children,
 }: ClinicShellProps) {
   const pathname = usePathname();
@@ -218,7 +282,7 @@ export function ClinicShell({
             logoVersion={logoVersion}
           />
           <div className="flex-1 overflow-y-auto">
-            <SidebarNav pathname={pathname} />
+            <SidebarNav pathname={pathname} isSuperAdmin={isSuperAdmin} />
           </div>
           <div className="border-t border-white/75 p-3.5">
             <div className="flex items-center justify-between rounded-xl border border-white/80 bg-white/75 px-3 py-2.5 shadow-sm">
@@ -267,6 +331,7 @@ export function ClinicShell({
                 />
                 <SidebarNav
                   pathname={pathname}
+                  isSuperAdmin={isSuperAdmin}
                   onNavigate={() => setMobileOpen(false)}
                 />
               </SheetContent>

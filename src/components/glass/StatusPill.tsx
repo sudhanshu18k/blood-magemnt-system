@@ -42,6 +42,12 @@ const defaultStatusToneMap: Record<string, { label: string; tone: StatusTone }> 
   partial: { label: "Partial", tone: "amber" },
   paid: { label: "Paid", tone: "emerald" },
   low_stock: { label: "Low Stock", tone: "rose" },
+  open: { label: "Open", tone: "amber" },
+  in_progress: { label: "In Progress", tone: "lavender" },
+  resolved: { label: "Resolved", tone: "emerald" },
+  not_configured: { label: "Not Configured", tone: "slate" },
+  trial: { label: "Trial", tone: "lavender" },
+  past_due: { label: "Past Due", tone: "rose" },
 };
 
 export function StatusPill({

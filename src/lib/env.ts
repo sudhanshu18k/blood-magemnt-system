@@ -100,3 +100,13 @@ export function getSuperAdminAllowlist(): Set<string> {
       .filter(Boolean)
   );
 }
+
+export function getSuperAdminEmailAllowlist(): Set<string> {
+  const raw = process.env.SUPER_ADMIN_EMAILS ?? "";
+  return new Set(
+    raw
+      .split(",")
+      .map((entry) => entry.trim().toLowerCase())
+      .filter(Boolean)
+  );
+}

@@ -608,3 +608,98 @@ export interface ClinicNotificationDTO {
   href: string;
   meta?: string;
 }
+
+export interface ClinicExportCountsDTO {
+  patients: number;
+  appointments: number;
+  testOrders: number;
+  testResults: number;
+  draftReports: number;
+  verifiedReports: number;
+  invoices: number;
+  payments: number;
+  inventoryItems: number;
+}
+
+export interface ClinicExportJobDTO {
+  id: string;
+  requestedByUserId: string;
+  status: "ready";
+  fileName: string;
+  zipSizeBytes: number;
+  counts: ClinicExportCountsDTO;
+  skippedStorageFilesCount: number;
+  createdAtIso: string;
+}
+
+export interface AdminClinicSummaryDTO {
+  id: string;
+  name: string;
+  address: string;
+  contactNumber: string;
+  ownerClerkUserId: string;
+  ownerEmail: string | null;
+  ownerName: string | null;
+  status: ClinicStatus;
+  statusReason: string | null;
+  subscriptionStatus: SubscriptionStatus;
+  hasLogo: boolean;
+  createdAtIso: string;
+  updatedAtIso: string;
+  statusUpdatedAtIso: string;
+}
+
+export interface SupportRequestDTO {
+  id: string;
+  clinicId: string;
+  clinicNameSnapshot: string;
+  submittedByUserId: string;
+  subject: string;
+  category:
+    | "technical"
+    | "billing"
+    | "verification_help"
+    | "account"
+    | "other";
+  message: string;
+  status: "open" | "in_progress" | "resolved";
+  adminNotes: string | null;
+  resolvedByAdminId: string | null;
+  resolvedAtIso: string | null;
+  createdAtIso: string;
+  updatedAtIso: string;
+}
+
+export interface PlatformAuditLogDTO {
+  id: string;
+  actorUserId: string;
+  actorType: "super_admin" | "clinic_owner" | "system";
+  clinicId: string | null;
+  action: PlatformAuditLogDoc["action"];
+  details: Record<string, string | number | boolean | null>;
+  createdAtIso: string;
+}
+
+export interface AdminClinicDetailDTO extends AdminClinicSummaryDTO {
+  counts: {
+    patients: number;
+    appointments: number;
+    testOrders: number;
+    invoices: number;
+  };
+  supportRequests: SupportRequestDTO[];
+  recentActivity: PlatformAuditLogDTO[];
+}
+
+export interface PlatformOverviewDTO {
+  counts: {
+    totalClinics: number;
+    activeClinics: number;
+    pendingClinics: number;
+    suspendedClinics: number;
+    deactivatedClinics: number;
+    openSupportRequests: number;
+  };
+  recentClinics: AdminClinicSummaryDTO[];
+  recentActivity: PlatformAuditLogDTO[];
+}

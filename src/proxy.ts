@@ -16,7 +16,7 @@ const clerkHandler = clerkMiddleware(async (auth, req: NextRequest) => {
   if (req.nextUrl.pathname === "/") {
     const { userId } = await auth();
     return NextResponse.redirect(
-      new URL(userId ? "/dashboard" : "/sign-in", req.url)
+      new URL(userId ? "/auth-redirect" : "/sign-in", req.url)
     );
   }
 

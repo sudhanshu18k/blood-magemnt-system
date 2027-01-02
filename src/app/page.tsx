@@ -20,7 +20,7 @@ async function RootRedirect() {
   }
 
   if (userId) {
-    redirect("/dashboard");
+    redirect("/auth-redirect");
   }
 
   redirect("/sign-in");

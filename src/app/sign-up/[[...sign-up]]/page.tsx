@@ -26,7 +26,7 @@ async function SignUpContent() {
     );
   }
 
-  return <SignUp fallbackRedirectUrl="/dashboard" />;
+  return <SignUp fallbackRedirectUrl="/auth-redirect" />;
 }
 
 export default function SignUpPage() {

@@ -26,7 +26,7 @@ async function SignInContent() {
     );
   }
 
-  return <SignIn fallbackRedirectUrl="/dashboard" />;
+  return <SignIn fallbackRedirectUrl="/auth-redirect" />;
 }
 
 export default function SignInPage() {
